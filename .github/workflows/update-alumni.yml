@@ -6,11 +6,93 @@ on:
     types: [update-alumni]
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: alumni-data-update
+  cancel-in-progress: false
 
 jobs:
-  receive-update:
+  update-alumni:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Confirm update request
-        run: echo "Alumni update requested"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate and write alumni data
+        env:
+          ALUMNI_PAYLOAD: ${{ toJSON(github.event.client_payload.alumniData) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads(os.environ["ALUMNI_PAYLOAD"])
+
+          if not isinstance(data, dict):
+              raise ValueError("Payload must be a JSON object")
+
+          settings = data.get("settings")
+          alumni = data.get("alumni")
+
+          if not isinstance(settings, dict):
+              raise ValueError("Missing settings object")
+
+          if not isinstance(alumni, list):
+              raise ValueError("Missing alumni array")
+
+          if not alumni:
+              raise ValueError("Refusing to publish an empty alumni list")
+
+          required = (
+              "id", "name", "city", "state",
+              "latitude", "longitude"
+          )
+
+          for person in alumni:
+              if not isinstance(person, dict):
+                  raise ValueError("Invalid alumni record")
+
+              for field in required:
+                  if person.get(field) is None or person.get(field) == "":
+                      raise ValueError(f"Missing required field: {field}")
+
+              if person.get("published") is not True:
+                  raise ValueError("Unpublished alumni in payload")
+
+              lat = person["latitude"]
+              lon = person["longitude"]
+
+              if type(lat) not in (int, float) or not -90 <= lat <= 90:
+                  raise ValueError("Invalid latitude")
+
+              if type(lon) not in (int, float) or not -180 <= lon <= 180:
+                  raise ValueError("Invalid longitude")
+
+          Path("alumni.json").write_text(
+              json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8"
+          )
+
+          print(f"Validated {len(alumni)} alumni records")
+          PY
+
+      - name: Commit updated alumni data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alumni.json
+
+          if git diff --cached --quiet; then
+            echo "No alumni changes to publish"
+            exit 0
+          fi
+
+          git commit -m "Update alumni map data"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:main
