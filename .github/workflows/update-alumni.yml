@@ -1,0 +1,16 @@
+
+name: Update UNO TV Alumni Map
+
+on:
+  repository_dispatch:
+    types: [update-alumni]
+
+permissions:
+  contents: read
+
+jobs:
+  receive-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm update request
+        run: echo "Alumni update requested"
