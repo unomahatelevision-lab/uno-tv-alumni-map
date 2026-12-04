@@ -1,16 +1,37 @@
 
-/* =========================================
-   UNO TV ALUMNI MAP
-   Fullscreen Lobby Display Styles
-   ========================================= */
+/* =====================================================
+   UNO TELEVISION — ALUMNI MAP
+   University of Nebraska Omaha Inspired Design
+   Fullscreen 16:9 Lobby Display
+   ===================================================== */
 
-/* GLOBAL COLORS */
+/* 01 — BRAND COLORS */
+
 :root {
-  --navy: #0b1727;
-  --red: #d32e46;
-  --white: #f5f7fb;
-  --muted: #a6b5c9;
+  --navy: #000000;
+  --red: #D71920;
+  --white: #FFFFFF;
+  --muted: #B8B8B8;
+
+  --uno-black: #000000;
+  --uno-charcoal: #202020;
+  --uno-dark-gray: #2B2B2B;
+  --uno-mid-gray: #454545;
+  --uno-light-gray: #E5E5E5;
+
+  --border: #444444;
+  --panel: #1B1B1B;
+  --accent: #D71920;
+
+  --font-primary:
+    "URW Grotesk",
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
 }
+
+/* 02 — GLOBAL RESET */
 
 * {
   box-sizing: border-box;
@@ -19,40 +40,47 @@
 html,
 body {
   height: 100%;
+  width: 100%;
   margin: 0;
-  background: var(--navy);
-  color: var(--white);
-  font-family: Inter, Arial, Helvetica, sans-serif;
+  padding: 0;
   overflow: hidden;
+
+  background: var(--uno-black);
+  color: var(--white);
+  font-family: var(--font-primary);
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* =========================================
-   MAIN DISPLAY
-   ========================================= */
+/* 03 — FULLSCREEN DISPLAY */
 
 .screen {
-  height: 100dvh;
   width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+
   display: flex;
   flex-direction: column;
+
   padding: 2.5vh 3vw 2vh;
 
-  /* Self-contained background: no Canva image required */
-  background: radial-gradient(
-    circle at 20% 30%,
-    #193250 0%,
-    #0b1727 65%
-  );
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      #292929 0%,
+      #151515 38%,
+      #000000 85%
+    );
 }
 
-/* =========================================
-   HEADER
-   ========================================= */
+/* 04 — HEADER */
 
 header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   min-height: 15%;
   gap: 2vw;
 }
@@ -61,14 +89,19 @@ header {
   font-size: clamp(11px, 1.05vw, 20px);
   font-weight: 700;
   letter-spacing: 0.23em;
-  color: #e38b98;
+  text-transform: uppercase;
+  color: #FFFFFF;
 }
 
 h1 {
-  font-size: clamp(32px, 4vw, 82px);
   margin: 0.08em 0;
+
+  font-size: clamp(32px, 4vw, 82px);
+  font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1;
+
+  color: #FFFFFF;
 }
 
 h1 span {
@@ -77,176 +110,240 @@ h1 span {
 
 .subtitle {
   font-size: clamp(11px, 1.05vw, 20px);
+  font-weight: 500;
   letter-spacing: 0.24em;
-  color: #d0d8e5;
+  text-transform: uppercase;
+  color: #CCCCCC;
 }
 
+/* ALUMNI SPOTLIGHT HEADER BADGE */
+
 .tag {
-  background: #bd2940;
+  background: var(--red);
+  color: #FFFFFF;
+
   padding: 1vw 1.5vw;
-  border-radius: 4px;
+  border-radius: 3px;
+
   font-size: clamp(10px, 1vw, 20px);
   font-weight: 800;
   letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* =========================================
-   MAIN CONTENT AREA
-   ========================================= */
+/* 05 — MAIN CONTENT GRID */
 
 .stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+
+  grid-template-columns:
+    minmax(0, 1.7fr)
+    minmax(300px, 1fr);
+
   gap: 2vw;
   flex: 1;
   min-height: 0;
+
   padding: 2vh 0;
 }
 
-/* =========================================
-   MAP CONTAINER
-   ========================================= */
+/* 06 — MAP PANEL */
 
 .mapbox {
   position: relative;
   overflow: hidden;
-  border: 1px solid #34475d;
-  border-radius: 14px;
-  background: #11233a;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: #202020;
 }
+
+/* SOFT INNER SHADOW */
 
 .mapbox::after {
   content: "";
   position: absolute;
   inset: 0;
+
   pointer-events: none;
-  box-shadow: inset 0 0 65px #091729;
+
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.65);
+
   z-index: 500;
 }
 
+/* MAP VIEWPORT */
+
 #map {
-  height: 100%;
   width: 100%;
-  background: #13263b;
+  height: 100%;
+
+  background: #252525;
 }
 
-/* LEAFLET MAP STYLING */
+/* LEAFLET MAP */
 
 .leaflet-container {
-  background: #13263b;
+  background: #252525;
+  font-family: var(--font-primary);
 }
+
+/* HIDE DEFAULT MAP CONTROLS */
 
 .leaflet-control-container {
   display: none;
 }
 
+/* DARK GRAYSCALE MAP TILES */
+
 .leaflet-tile {
   filter:
     grayscale(1)
-    brightness(0.55)
-    sepia(0.3)
-    hue-rotate(170deg)
-    saturate(1.4);
+    brightness(0.65)
+    contrast(1.18);
 }
 
-/* =========================================
-   ALUMNI LOCATION MARKERS
-   ========================================= */
+/* 07 — ALUMNI LOCATION MARKERS */
 
 .marker {
-  height: 13px;
   width: 13px;
+  height: 13px;
+
   border-radius: 50%;
-  background: #f28a98;
-  border: 2px solid #ffffff;
+
+  background: var(--red);
+  border: 2px solid #FFFFFF;
 
   box-shadow:
-    0 0 0 6px rgba(211, 46, 70, 0.23),
-    0 0 15px #f34d65;
+    0 0 0 6px rgba(215, 25, 32, 0.20),
+    0 0 16px rgba(215, 25, 32, 0.75);
 }
+
+/* ACTIVE ALUMNI MARKER */
 
 .marker.active {
-  height: 19px;
   width: 19px;
-  background: #ffffff;
+  height: 19px;
+
+  background: #FFFFFF;
+  border: 3px solid var(--red);
 
   box-shadow:
-    0 0 0 12px rgba(211, 46, 70, 0.36),
-    0 0 30px #f34d65;
+    0 0 0 12px rgba(215, 25, 32, 0.35),
+    0 0 30px rgba(215, 25, 32, 0.85);
 
-  animation: pulse 2s infinite;
+  animation: markerPulse 2s infinite;
 }
 
-@keyframes pulse {
+/* MARKER PULSE ANIMATION */
+
+@keyframes markerPulse {
+  0% {
+    box-shadow:
+      0 0 0 6px rgba(215, 25, 32, 0.35),
+      0 0 18px rgba(215, 25, 32, 0.8);
+  }
+
   50% {
     box-shadow:
-      0 0 0 22px rgba(211, 46, 70, 0.06),
-      0 0 35px #f34d65;
+      0 0 0 22px rgba(215, 25, 32, 0.05),
+      0 0 35px rgba(215, 25, 32, 0.65);
+  }
+
+  100% {
+    box-shadow:
+      0 0 0 6px rgba(215, 25, 32, 0.35),
+      0 0 18px rgba(215, 25, 32, 0.8);
   }
 }
 
-/* =========================================
-   MAP LABELS
-   ========================================= */
+/* 08 — MAP LABEL */
 
 .map-label {
   position: absolute;
+
   left: 2vw;
   bottom: 2vh;
+
   z-index: 600;
-  color: #ffffff;
-  font-weight: 800;
+
+  color: #FFFFFF;
+
   font-size: clamp(10px, 0.9vw, 18px);
+  font-weight: 800;
   letter-spacing: 0.15em;
-  text-shadow: 0 2px 10px #000000;
+  text-transform: uppercase;
+
+  text-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.9);
 }
+
+/* MAP FALLBACK MESSAGE */
 
 .map-fallback {
   position: absolute;
   top: 12px;
   left: 12px;
+
   z-index: 600;
-  background: #172c44;
-  padding: 10px;
-  border-radius: 5px;
+
+  background: #252525;
+  color: #FFFFFF;
+
+  padding: 10px 14px;
+  border: 1px solid #555555;
+  border-radius: 4px;
+
   font-size: 13px;
 }
 
-/* =========================================
-   ALUMNI PROFILE PANEL
-   ========================================= */
+/* 09 — ALUMNI PROFILE PANEL */
 
 .profile {
-  border: 1px solid #34475d;
-  background: rgba(20, 38, 60, 0.94);
-  border-radius: 14px;
   display: flex;
   flex-direction: column;
+
   min-height: 0;
   overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background:
+    linear-gradient(
+      160deg,
+      #303030 0%,
+      #1B1B1B 45%,
+      #111111 100%
+    );
 }
 
-/* ALUMNI HEADSHOT */
+/* 10 — ALUMNI PORTRAIT */
 
 .portrait {
   height: 35%;
   min-height: 90px;
 
-  background: linear-gradient(
-    130deg,
-    #2b425e,
-    #14283f
-  );
-
   display: flex;
   align-items: center;
   justify-content: center;
+
+  background:
+    linear-gradient(
+      135deg,
+      #484848,
+      #252525
+    );
+
   background-position: center;
   background-size: cover;
 
-  color: #6f859d;
-  font-weight: 900;
+  color: #8F8F8F;
+
   font-size: clamp(28px, 4vw, 80px);
+  font-weight: 900;
   letter-spacing: 0.12em;
 }
 
@@ -254,90 +351,126 @@ h1 span {
   display: none;
 }
 
-/* PROFILE TEXT */
+/* 11 — PROFILE CONTENT */
 
 .profile-content {
-  padding: clamp(14px, 2vw, 40px);
   flex: 1;
   min-height: 0;
   overflow: hidden;
+
+  padding: clamp(14px, 2vw, 40px);
 }
+
+/* ALUMNI NAME */
 
 h2 {
+  margin: 0.25em 0;
+
   font-size: clamp(24px, 2.8vw, 58px);
+  font-weight: 800;
   line-height: 1.03;
   letter-spacing: -0.04em;
-  margin: 0.25em 0;
+
+  color: #FFFFFF;
 }
+
+/* GRADUATION YEAR */
 
 .grad {
-  color: #ed8e9d;
-  font-weight: 700;
+  color: #F05A60;
+
   font-size: clamp(13px, 1.2vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
+/* JOB TITLE */
+
 .role {
+  margin-top: 1.2vh;
+
+  color: #FFFFFF;
+
   font-size: clamp(17px, 1.55vw, 32px);
   font-weight: 750;
-  margin-top: 1.2vh;
+  line-height: 1.2;
 }
+
+/* EMPLOYER AND LOCATION */
 
 .employer,
 .location {
-  font-size: clamp(13px, 1.1vw, 23px);
-  color: var(--muted);
   margin-top: 0.6vh;
+
+  color: #C4C4C4;
+
+  font-size: clamp(13px, 1.1vw, 23px);
+  line-height: 1.3;
 }
 
+/* CAREER HIGHLIGHT */
+
 .highlight {
+  margin-top: 1.8vh;
+
+  color: #DDDDDD;
+
   font-size: clamp(12px, 1vw, 20px);
   line-height: 1.35;
-  color: #d4dce7;
-  margin-top: 1.8vh;
 
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
+
   overflow: hidden;
 }
 
-/* =========================================
-   PROFILE FOOTER AND PROGRESS BAR
-   ========================================= */
+/* 12 — PROFILE FOOTER */
 
 .profile-bottom {
   padding: 0 2vw 2vh;
-  color: #a7b8c9;
+
+  color: #BBBBBB;
+
   font-size: clamp(10px, 0.85vw, 17px);
   letter-spacing: 0.1em;
 }
 
+/* 13 — ROTATION PROGRESS BAR */
+
 .progress {
   height: 5px;
-  background: #35465a;
-  border-radius: 4px;
+
   margin-top: 12px;
+
+  background: #444444;
+  border-radius: 4px;
+
   overflow: hidden;
 }
 
 #progress-fill {
-  height: 100%;
   width: 0;
+  height: 100%;
+
   background: var(--red);
+
   transition: width 0.4s linear;
 }
 
-/* =========================================
-   DISPLAY FOOTER
-   ========================================= */
+/* 14 — DISPLAY FOOTER */
 
 footer {
-  min-height: 5%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #a9b8ca;
+
+  min-height: 5%;
+
+  color: #B8B8B8;
+
   font-size: clamp(10px, 0.85vw, 18px);
+  font-weight: 500;
   letter-spacing: 0.15em;
 }
 
@@ -345,15 +478,13 @@ footer {
   color: var(--red);
 }
 
-/* =========================================
-   TRANSITION ANIMATIONS
-   ========================================= */
+/* 15 — PROFILE TRANSITIONS */
 
 .fade {
-  animation: fade 0.65s ease;
+  animation: fadeInUp 0.65s ease;
 }
 
-@keyframes fade {
+@keyframes fadeInUp {
   from {
     opacity: 0.2;
     transform: translateY(10px);
@@ -365,11 +496,10 @@ footer {
   }
 }
 
-/* =========================================
-   RESPONSIVE LAYOUT
-   ========================================= */
+/* 16 — RESPONSIVE LAYOUT */
 
 @media (max-aspect-ratio: 1/1) {
+
   .screen {
     padding: 2vh 3vw;
   }
@@ -389,5 +519,31 @@ footer {
 
   header {
     min-height: 11%;
+  }
+}
+
+/* 17 — SMALL SCREEN ADJUSTMENTS */
+
+@media (max-width: 700px) {
+
+  h1 {
+    font-size: clamp(28px, 7vw, 48px);
+  }
+
+  .subtitle {
+    letter-spacing: 0.12em;
+  }
+
+  .profile-content {
+    padding: 16px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 5vw, 38px);
+  }
+
+  footer {
+    font-size: 10px;
+    letter-spacing: 0.05em;
   }
 }
