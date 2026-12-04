@@ -1,8 +1,14 @@
 
 /* =====================================================
-   UNO TELEVISION — WORLDWIDE ALUMNI MAP
-   Fullscreen Lobby Display
-   Self-Hosted GeoJSON + Leaflet
+   UNO TV WORLDWIDE ALUMNI MAP
+   BROADCAST MODERN — CINEMATIC EDITION
+   Version 3.1
+   ===================================================== */
+
+'use strict';
+
+/* =====================================================
+   01. CONFIGURATION
    ===================================================== */
 
 const DATA_URL = 'alumni.json';
@@ -35,13 +41,14 @@ let refreshTimer = null;
 
 let startTime = 0;
 let duration = 0;
+
 let mode = 'overview';
 let pending = null;
 
 const $ = id => document.getElementById(id);
 
 /* =====================================================
-   TEXT UTILITIES
+   02. TEXT UTILITIES
    ===================================================== */
 
 function text(id, value) {
@@ -53,11 +60,13 @@ function text(id, value) {
 }
 
 /* =====================================================
-   ALUMNI VALIDATION
+   03. ALUMNI VALIDATION
    ===================================================== */
 
 function valid(a) {
-  if (!a || a.published !== true) return false;
+  if (!a || a.published !== true) {
+    return false;
+  }
 
   if (
     typeof a.name !== 'string' ||
@@ -109,14 +118,18 @@ function sanitize(a) {
     featured: a.featured === true,
     published: true,
 
-    order: Number.isFinite(Number(a.order))
-      ? Number(a.order)
-      : 9999
+    order:
+      a.order !== null &&
+      a.order !== undefined &&
+      a.order !== '' &&
+      Number.isFinite(Number(a.order))
+        ? Number(a.order)
+        : 9999
   };
 }
 
 /* =====================================================
-   LOAD ALUMNI DATA
+   04. LOAD ALUMNI DATA
    ===================================================== */
 
 async function loadData() {
@@ -182,7 +195,7 @@ async function loadData() {
 }
 
 /* =====================================================
-   APPLY NEW DATA BETWEEN ROTATIONS
+   05. APPLY UPDATED ALUMNI DATA
    ===================================================== */
 
 function applyPending() {
@@ -196,7 +209,7 @@ function applyPending() {
 }
 
 /* =====================================================
-   ALUMNI PLAYLIST
+   06. ALUMNI PLAYLIST
    ===================================================== */
 
 function shuffle(array) {
@@ -227,7 +240,7 @@ function buildQueue() {
 }
 
 /* =====================================================
-   INITIALIZE SELF-HOSTED WORLD MAP
+   07. INITIALIZE WORLD MAP
    ===================================================== */
 
 function initMap() {
@@ -265,7 +278,7 @@ function initMap() {
 }
 
 /* =====================================================
-   LOAD LOCAL GEOJSON
+   08. LOAD SELF-HOSTED GEOJSON
    ===================================================== */
 
 async function loadWorldMap() {
@@ -294,7 +307,6 @@ async function loadWorldMap() {
         color: '#666666',
         weight: 0.8,
         opacity: 1,
-
         fillColor: '#303030',
         fillOpacity: 1
       },
@@ -321,7 +333,7 @@ async function loadWorldMap() {
 }
 
 /* =====================================================
-   ALUMNI LOCATION MARKERS
+   09. BUILD ALUMNI LOCATION MARKERS
    ===================================================== */
 
 function buildMarkers() {
@@ -358,7 +370,7 @@ function buildMarkers() {
 }
 
 /* =====================================================
-   ACTIVE MARKER ANIMATION
+   10. HIGHLIGHT ACTIVE LOCATION
    ===================================================== */
 
 function highlightMarker(a) {
@@ -377,7 +389,7 @@ function highlightMarker(a) {
 }
 
 /* =====================================================
-   WORLDWIDE OVERVIEW
+   11. WORLDWIDE OVERVIEW
    ===================================================== */
 
 function mapOverview() {
@@ -396,10 +408,43 @@ function mapOverview() {
 }
 
 /* =====================================================
-   EMPTY DISPLAY STATE
+   12. CINEMATIC REVEAL CONTROL
+   ===================================================== */
+
+function resetReveal() {
+  const panel = document.querySelector('.profile');
+
+  if (panel) {
+    panel.classList.remove('is-revealing');
+  }
+
+  const nameElement = $('name');
+
+  if (nameElement) {
+    nameElement.classList.remove('fade');
+  }
+}
+
+function triggerReveal() {
+  const panel = document.querySelector('.profile');
+
+  if (!panel) return;
+
+  panel.classList.remove('is-revealing');
+
+  // Force browser reflow to restart animations.
+  void panel.offsetWidth;
+
+  panel.classList.add('is-revealing');
+}
+
+/* =====================================================
+   13. EMPTY DISPLAY STATE
    ===================================================== */
 
 function showEmpty() {
+  resetReveal();
+
   text('profile-kicker', 'UNO TV ALUMNI NETWORK');
   text('name', 'UNO TV Alumni');
   text(
@@ -417,7 +462,7 @@ function showEmpty() {
 }
 
 /* =====================================================
-   ALUMNI HEADSHOTS
+   14. ALUMNI HEADSHOTS
    ===================================================== */
 
 function portrait(url) {
@@ -462,14 +507,13 @@ function portrait(url) {
 }
 
 /* =====================================================
-   ALUMNI SPOTLIGHT
+   15. ALUMNI SPOTLIGHT
    ===================================================== */
 
 function profile(a) {
-  text(
-    'profile-kicker',
-    'ALUMNI SPOTLIGHT'
-  );
+  resetReveal();
+
+  text('profile-kicker', 'ALUMNI SPOTLIGHT');
 
   text('name', a.name);
 
@@ -499,13 +543,8 @@ function profile(a) {
 
   portrait(a.headshot);
 
-  const nameElement = $('name');
-
-  if (nameElement) {
-    nameElement.classList.remove('fade');
-    void nameElement.offsetWidth;
-    nameElement.classList.add('fade');
-  }
+  // Animate new alumni content together.
+  triggerReveal();
 
   highlightMarker(a);
 
@@ -522,11 +561,13 @@ function profile(a) {
 }
 
 /* =====================================================
-   OVERVIEW SCREEN
+   16. OVERVIEW SCREEN
    ===================================================== */
 
 function overview() {
   mode = 'overview';
+
+  resetReveal();
 
   applyPending();
   buildQueue();
@@ -570,7 +611,7 @@ function overview() {
 }
 
 /* =====================================================
-   CONTINUOUS ALUMNI ROTATION
+   17. CONTINUOUS ALUMNI ROTATION
    ===================================================== */
 
 function next() {
@@ -614,7 +655,7 @@ function next() {
 }
 
 /* =====================================================
-   ROTATION TIMER
+   18. ROTATION TIMER
    ===================================================== */
 
 function schedule(seconds, callback) {
@@ -636,7 +677,7 @@ function schedule(seconds, callback) {
 }
 
 /* =====================================================
-   PROGRESS BAR ANIMATION
+   19. PROGRESS BAR ANIMATION
    ===================================================== */
 
 function animate(time) {
@@ -658,7 +699,7 @@ function animate(time) {
 }
 
 /* =====================================================
-   AUTOMATIC DATA REFRESH
+   20. AUTOMATIC DATA REFRESH
    ===================================================== */
 
 function startDataRefresh() {
@@ -678,7 +719,7 @@ function startDataRefresh() {
 }
 
 /* =====================================================
-   APPLICATION STARTUP
+   21. APPLICATION STARTUP
    ===================================================== */
 
 async function startApp() {
@@ -693,7 +734,7 @@ async function startApp() {
   requestAnimationFrame(animate);
 
   console.log(
-    'UNO TV Worldwide Alumni Map started.'
+    'UNO TV Worldwide Alumni Map — Cinematic Edition started.'
   );
 }
 
