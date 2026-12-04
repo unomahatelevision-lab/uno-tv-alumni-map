@@ -1,24 +1,28 @@
-/* UNO TV lobby player: only public, approved data should be stored in alumni.json. */
-const DATA_URL='alumni.json';
-const DEFAULTS={overviewSeconds:8,spotlightSeconds:12,transitionSeconds:2,refreshMinutes:15,shuffle:true};
-let config={...DEFAULTS}, alumni=[], queue=[], index=0, map=null, markers=[], activeTimer=null, startTime=0, duration=0, mode='overview', pending=null;
-const $=id=>document.getElementById(id);
-const text=(id,value)=>{$(id).textContent=value??''};
-function valid(a){return a && a.published===true && typeof a.name==='string' && a.name.trim() && Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude)) && Math.abs(Number(a.latitude))<=90 && Math.abs(Number(a.longitude))<=180;}
-function sanitize(a){return {id:String(a.id||''),name:String(a.name||''),year:String(a.year||''),city:String(a.city||''),state:String(a.state||''),country:String(a.country||''),latitude:Number(a.latitude),longitude:Number(a.longitude),employer:String(a.employer||''),role:String(a.role||''),industry:String(a.industry||''),highlight:String(a.highlight||''),headshot:String(a.headshot||''),featured:!!a.featured,published:true,order:Number(a.order)||9999};}
-async function loadData(){try{const res=await fetch(DATA_URL+'?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!Array.isArray(data.alumni))throw Error('Invalid alumni array');const next=data.alumni.filter(valid).map(sanitize);const nextConfig={...DEFAULTS,...data.settings};if(next.length){pending={alumni:next,config:nextConfig};text('status','DATA READY');}else{text('status','NO PUBLISHED ALUMNI');if(!alumni.length)showEmpty();}}catch(err){console.warn('Data refresh failed',err);text('status',alumni.length?'OFFLINE • USING LAST DATA':'WAITING FOR DATA');if(!alumni.length)showEmpty();}}
-function applyPending(){if(!pending)return;alumni=pending.alumni;config=pending.config;pending=null;buildMarkers();}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function buildQueue(){queue=[...alumni].sort((a,b)=>a.order-b.order);if(config.shuffle)shuffle(queue);index=0;}
-function initMap(){if(typeof L==='undefined'){text('status','MAP LIBRARY UNAVAILABLE');return;}map=L.map('map',{zoomControl:false,scrollWheelZoom:false,dragging:false,doubleClickZoom:false,boxZoom:false,keyboard:false,attributionControl:false,zoomSnap:.25});L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:18}).addTo(map);map.setView([39.5,-98.5],4);}
-function buildMarkers(){if(!map)return;markers.forEach(m=>map.removeLayer(m.marker));markers=[];alumni.forEach(a=>{const icon=L.divIcon({className:'',html:'<div class="marker"></div>',iconSize:[20,20],iconAnchor:[10,10]});const marker=L.marker([a.latitude,a.longitude],{icon,interactive:false}).addTo(map);markers.push({id:a.id,marker});});}
-function highlightMarker(a){markers.forEach(m=>{const el=m.marker.getElement()?.querySelector('.marker');if(el)el.classList.toggle('active',!!a&&m.id===a.id);});}
-function mapOverview(){if(map)map.flyTo([39.5,-98.5],4,{duration:1.5});highlightMarker(null);}
-function showEmpty(){text('name','UNO TV Alumni');text('role','Add approved alumni to your Excel directory.');text('employer','');text('location','');text('highlight','');text('year','');}
-function portrait(url){const p=$('portrait');p.classList.remove('has-photo');p.style.backgroundImage='';if(!/^https:\/\//i.test(url))return;const image=new Image();image.onload=()=>{if(p.dataset.request===url){p.style.backgroundImage=`linear-gradient(0deg,rgba(10,20,35,.1),rgba(10,20,35,.1)),url(${JSON.stringify(url)})`;p.classList.add('has-photo');}};p.dataset.request=url;image.src=url;}
-function profile(a){text('profile-kicker','ALUMNI SPOTLIGHT');text('name',a.name);text('year',a.year?'CLASS OF '+a.year:'UNO TV ALUMNI');text('role',a.role);text('employer',a.employer);text('location',[a.city,a.state,a.country].filter(Boolean).join(', '));text('highlight',a.highlight);text('counter',`${index+1} / ${queue.length} ALUMNI`);portrait(a.headshot);$('profile-content')?.classList.remove('fade');void $('name').offsetWidth;$('name').classList.remove('fade');void $('name').offsetWidth;$('name').classList.add('fade');highlightMarker(a);if(map)map.flyTo([a.latitude,a.longitude],a.country==='USA'?5:4,{duration:1.4});}
-function overview(){mode='overview';applyPending();buildQueue();mapOverview();text('profile-kicker','UNO TV ALUMNI NETWORK');text('name','From Omaha to Everywhere');text('year','');text('role',`${alumni.length} alumni locations and stories`);text('employer','');text('location','');text('highlight','');text('counter','NATIONAL OVERVIEW');portrait('');schedule(Math.max(2,Number(config.overviewSeconds)||8),next);}
-function next(){if(!queue.length){overview();return;}if(index>=queue.length){overview();return;}mode='spotlight';profile(queue[index]);schedule(Math.max(3,Number(config.spotlightSeconds)||12),()=>{index++;if(index>=queue.length){overview();}else{mode='transition';schedule(Math.max(0,Number(config.transitionSeconds)||2),next);}});}
-function schedule(seconds,callback){clearTimeout(activeTimer);duration=seconds*1000;startTime=performance.now();$('progress-fill').style.width='0';activeTimer=setTimeout(callback,duration);}
-function animate(t){if(duration>0)$('progress-fill').style.width=Math.min(100,Math.max(0,(t-startTime)/duration*100))+'%';requestAnimationFrame(animate);}
-(async()=>{initMap();await loadData();overview();setInterval(loadData,Math.max(1,Number(config.refreshMinutes)||15)*60000);requestAnimationFrame(animate);})();
+
+function initMap(){
+  if(typeof L==='undefined'){
+    text('status','MAP LIBRARY UNAVAILABLE');
+    return;
+  }
+
+  map=L.map('map',{
+    zoomControl:false,
+    scrollWheelZoom:false,
+    dragging:false,
+    doubleClickZoom:false,
+    boxZoom:false,
+    keyboard:false,
+    attributionControl:true,
+    zoomSnap:.25
+  });
+
+  L.tileLayer(
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      maxZoom:18,
+      attribution:'&copy; OpenStreetMap contributors'
+    }
+  ).addTo(map);
+
+  map.setView([39.5,-98.5],4);
+}
