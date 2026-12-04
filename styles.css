@@ -1,8 +1,8 @@
 
 /* =====================================================
    UNO TV WORLDWIDE ALUMNI MAP
-   BROADCAST MODERN DESIGN
-   Fullscreen Lobby Display | Version 2.0
+   BROADCAST MODERN — CINEMATIC EDITION
+   Fullscreen Lobby Display | Version 3.0
    ===================================================== */
 
 /* =====================================================
@@ -20,7 +20,6 @@
   --uno-white: #FFFFFF;
   --uno-muted: #BFC0C3;
 
-  /* Compatibility with existing styles */
   --navy: var(--uno-black);
   --red: var(--uno-red);
   --white: var(--uno-white);
@@ -33,6 +32,9 @@
     Helvetica,
     Arial,
     sans-serif;
+
+  --motion-duration: 0.85s;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* =====================================================
@@ -132,8 +134,6 @@ h1 span {
   text-transform: uppercase;
 }
 
-/* HEADER ACCENT BADGE */
-
 .tag {
   background: var(--uno-red);
   color: var(--uno-white);
@@ -181,8 +181,6 @@ h1 span {
   background: #151515;
 }
 
-/* TOP RED ACCENT BAR */
-
 .mapbox::before {
   content: "";
 
@@ -199,8 +197,6 @@ h1 span {
   pointer-events: none;
 }
 
-/* INNER SHADOW */
-
 .mapbox::after {
   content: "";
 
@@ -215,8 +211,6 @@ h1 span {
   z-index: 500;
 }
 
-/* SELF-HOSTED WORLD MAP */
-
 #map {
   width: 100%;
   height: 100%;
@@ -224,31 +218,21 @@ h1 span {
   background: #151515;
 }
 
-/* LEAFLET BASE */
-
 .leaflet-container {
   background: #151515;
   font-family: var(--font-primary);
 }
 
-/* HIDE MAP CONTROLS */
-
 .leaflet-control-container {
   display: none;
 }
-
-/* GEOJSON COUNTRY POLYGONS
-
-   Country colors and borders are controlled in app.js
-   using the L.geoJSON() style configuration.
-*/
 
 .leaflet-interactive {
   outline: none;
 }
 
 /* =====================================================
-   07. ALUMNI LOCATION MARKERS
+   07. CINEMATIC ALUMNI MARKERS
    ===================================================== */
 
 .marker {
@@ -261,15 +245,14 @@ h1 span {
   border: 2px solid var(--uno-white);
 
   box-shadow:
-    0 0 0 6px rgba(215, 25, 32, 0.20),
-    0 0 16px rgba(215, 25, 32, 0.75);
+    0 0 0 6px rgba(215, 25, 32, 0.18),
+    0 0 14px rgba(215, 25, 32, 0.65);
 
   transition:
-    background 0.3s ease,
-    box-shadow 0.3s ease;
+    background 0.4s ease,
+    box-shadow 0.4s ease,
+    transform 0.4s ease;
 }
-
-/* ACTIVE ALUMNI MARKER */
 
 .marker.active {
   width: 19px;
@@ -278,32 +261,20 @@ h1 span {
   background: var(--uno-white);
   border: 3px solid var(--uno-red);
 
-  box-shadow:
-    0 0 0 12px rgba(215, 25, 32, 0.35),
-    0 0 30px rgba(215, 25, 32, 0.85);
-
-  animation: markerPulse 2s infinite;
+  animation: markerPulse 2.8s ease-in-out infinite;
 }
 
-/* MARKER PULSE */
-
 @keyframes markerPulse {
-  0% {
+  0%, 100% {
     box-shadow:
-      0 0 0 6px rgba(215, 25, 32, 0.35),
-      0 0 18px rgba(215, 25, 32, 0.80);
+      0 0 0 7px rgba(215, 25, 32, 0.25),
+      0 0 18px rgba(215, 25, 32, 0.65);
   }
 
   50% {
     box-shadow:
-      0 0 0 22px rgba(215, 25, 32, 0.05),
-      0 0 35px rgba(215, 25, 32, 0.65);
-  }
-
-  100% {
-    box-shadow:
-      0 0 0 6px rgba(215, 25, 32, 0.35),
-      0 0 18px rgba(215, 25, 32, 0.80);
+      0 0 0 22px rgba(215, 25, 32, 0.02),
+      0 0 32px rgba(215, 25, 32, 0.45);
   }
 }
 
@@ -330,11 +301,8 @@ h1 span {
     0 2px 12px rgba(0, 0, 0, 0.9);
 }
 
-/* MAP ERROR MESSAGE */
-
 .map-fallback {
   position: absolute;
-
   top: 12px;
   left: 12px;
 
@@ -375,7 +343,7 @@ h1 span {
 }
 
 /* =====================================================
-   10. CINEMATIC ALUMNI PORTRAIT
+   10. CINEMATIC PORTRAIT
    ===================================================== */
 
 .portrait {
@@ -407,8 +375,6 @@ h1 span {
   letter-spacing: 0.12em;
 }
 
-/* PORTRAIT GRADIENT */
-
 .portrait::after {
   content: "";
 
@@ -425,24 +391,36 @@ h1 span {
   pointer-events: none;
 }
 
-/* HIDE PLACEHOLDER IF HEADSHOT EXISTS */
-
 .portrait.has-photo span {
   display: none;
 }
 
 /* =====================================================
-   11. BROADCAST PROFILE INFORMATION
+   11. PROFILE INFORMATION
    ===================================================== */
 
 .profile-content {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 
-  border-top: 4px solid var(--uno-red);
-
   padding: clamp(16px, 1.7vw, 34px);
+
+  border-top: 4px solid var(--uno-red);
+}
+
+/* ANIMATED RED ACCENT */
+
+.profile-content::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--uno-red);
+  transform-origin: left;
 }
 
 /* ALUMNI NAME */
@@ -513,7 +491,98 @@ h2 {
 }
 
 /* =====================================================
-   12. PROFILE FOOTER
+   12. CINEMATIC REVEAL ANIMATIONS
+   ===================================================== */
+
+/*
+   These animations activate when JavaScript adds
+   the .is-revealing class to the .profile element.
+
+   The existing app.js does not yet add this class.
+   We'll enable that in Step 18B.
+*/
+
+.profile.is-revealing .portrait {
+  animation:
+    portraitReveal 1.2s var(--motion-ease) both;
+}
+
+.profile.is-revealing .profile-content::before {
+  animation:
+    accentSweep 1s var(--motion-ease) both;
+}
+
+.profile.is-revealing #profile-kicker {
+  animation:
+    textReveal .75s .15s var(--motion-ease) both;
+}
+
+.profile.is-revealing #year {
+  animation:
+    textReveal .75s .25s var(--motion-ease) both;
+}
+
+.profile.is-revealing #name {
+  animation:
+    textReveal .85s .35s var(--motion-ease) both;
+}
+
+.profile.is-revealing #role {
+  animation:
+    textReveal .85s .48s var(--motion-ease) both;
+}
+
+.profile.is-revealing #employer {
+  animation:
+    textReveal .85s .60s var(--motion-ease) both;
+}
+
+.profile.is-revealing #location {
+  animation:
+    textReveal .85s .70s var(--motion-ease) both;
+}
+
+.profile.is-revealing #highlight {
+  animation:
+    textReveal .85s .82s var(--motion-ease) both;
+}
+
+@keyframes portraitReveal {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes accentSweep {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes textReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================
+   13. PROFILE FOOTER
    ===================================================== */
 
 .profile-bottom {
@@ -526,17 +595,15 @@ h2 {
 }
 
 /* =====================================================
-   13. ROTATION PROGRESS BAR
+   14. ROTATION PROGRESS BAR
    ===================================================== */
 
 .progress {
   height: 4px;
-
   margin-top: 12px;
 
   background: #444444;
   border-radius: 0;
-
   overflow: hidden;
 }
 
@@ -545,14 +612,13 @@ h2 {
   height: 100%;
 
   background: var(--uno-red);
-
   border-radius: 0;
 
-  transition: width 0.4s linear;
+  transition: none;
 }
 
 /* =====================================================
-   14. DISPLAY FOOTER
+   15. DISPLAY FOOTER
    ===================================================== */
 
 footer {
@@ -577,7 +643,7 @@ footer {
 }
 
 /* =====================================================
-   15. BROADCAST TRANSITIONS
+   16. EXISTING FADE SUPPORT
    ===================================================== */
 
 .fade {
@@ -597,7 +663,7 @@ footer {
 }
 
 /* =====================================================
-   16. PORTRAIT / VERTICAL SCREEN LAYOUT
+   17. RESPONSIVE LAYOUT
    ===================================================== */
 
 @media (max-aspect-ratio: 1/1) {
@@ -623,10 +689,6 @@ footer {
     min-height: 11%;
   }
 }
-
-/* =====================================================
-   17. SMALL SCREEN ADJUSTMENTS
-   ===================================================== */
 
 @media (max-width: 700px) {
 
@@ -659,11 +721,16 @@ footer {
 @media (prefers-reduced-motion: reduce) {
 
   .fade,
-  .marker.active {
+  .marker.active,
+  .profile.is-revealing .portrait,
+  .profile.is-revealing .profile-content::before,
+  .profile.is-revealing #profile-kicker,
+  .profile.is-revealing #year,
+  .profile.is-revealing #name,
+  .profile.is-revealing #role,
+  .profile.is-revealing #employer,
+  .profile.is-revealing #location,
+  .profile.is-revealing #highlight {
     animation: none;
-  }
-
-  #progress-fill {
-    transition: none;
   }
 }
