@@ -1,8 +1,9 @@
 
 /* =====================================================
-   UNO TV WORLDWIDE ALUMNI MAP
+   UNO TV ALUMNI MAP
    BROADCAST MODERN — CINEMATIC EDITION
-   Version 3.1
+   United States + State Borders
+   Version 4.0
    ===================================================== */
 
 'use strict';
@@ -12,7 +13,7 @@
    ===================================================== */
 
 const DATA_URL = 'alumni.json';
-const WORLD_URL = 'world.geojson';
+const STATES_URL = 'us-states.geojson';
 
 const DEFAULTS = {
   overviewSeconds: 8,
@@ -22,9 +23,16 @@ const DEFAULTS = {
   shuffle: true
 };
 
-const WORLD_CENTER = [20, 0];
-const WORLD_ZOOM = 2;
-const SPOTLIGHT_ZOOM = 4;
+const US_CENTER = [39.5, -98.5];
+const US_ZOOM = 4;
+const SPOTLIGHT_ZOOM = 6;
+
+// Bounds for the contiguous United States.
+// Alaska and Hawaii are outside this overview.
+const US_BOUNDS = [
+  [24.3, -125.0],
+  [49.6, -66.5]
+];
 
 let config = { ...DEFAULTS };
 
@@ -33,7 +41,7 @@ let queue = [];
 let index = 0;
 
 let map = null;
-let worldLayer = null;
+let statesLayer = null;
 let markers = [];
 
 let activeTimer = null;
@@ -41,7 +49,6 @@ let refreshTimer = null;
 
 let startTime = 0;
 let duration = 0;
-
 let mode = 'overview';
 let pending = null;
 
@@ -53,7 +60,6 @@ const $ = id => document.getElementById(id);
 
 function text(id, value) {
   const element = $(id);
-
   if (element) {
     element.textContent = value ?? '';
   }
@@ -64,9 +70,7 @@ function text(id, value) {
    ===================================================== */
 
 function valid(a) {
-  if (!a || a.published !== true) {
-    return false;
-  }
+  if (!a || a.published !== true) return false;
 
   if (
     typeof a.name !== 'string' ||
@@ -160,26 +164,20 @@ async function loadData() {
       ...(data.settings || {})
     };
 
-    if (nextAlumni.length > 0) {
-      pending = {
-        alumni: nextAlumni,
-        config: nextConfig
-      };
+    pending = {
+      alumni: nextAlumni,
+      config: nextConfig
+    };
 
-      text('status', 'DATA READY');
-    } else {
-      text('status', 'NO PUBLISHED ALUMNI');
-
-      if (!alumni.length) {
-        showEmpty();
-      }
-    }
+    text(
+      'status',
+      nextAlumni.length
+        ? 'DATA READY'
+        : 'NO PUBLISHED ALUMNI'
+    );
 
   } catch (error) {
-    console.warn(
-      'Alumni data refresh failed:',
-      error
-    );
+    console.warn('Alumni data refresh failed:', error);
 
     text(
       'status',
@@ -195,7 +193,7 @@ async function loadData() {
 }
 
 /* =====================================================
-   05. APPLY UPDATED ALUMNI DATA
+   05. APPLY UPDATED DATA
    ===================================================== */
 
 function applyPending() {
@@ -206,6 +204,7 @@ function applyPending() {
   pending = null;
 
   buildMarkers();
+  startDataRefresh();
 }
 
 /* =====================================================
@@ -240,7 +239,7 @@ function buildQueue() {
 }
 
 /* =====================================================
-   07. INITIALIZE WORLD MAP
+   07. INITIALIZE US MAP
    ===================================================== */
 
 function initMap() {
@@ -262,78 +261,80 @@ function initMap() {
     attributionControl: false,
 
     zoomSnap: 0.25,
-    minZoom: 1,
-    maxZoom: 8,
+    minZoom: 2,
+    maxZoom: 10,
 
     worldCopyJump: false,
     preferCanvas: true
   });
 
-  map.setView(
-    WORLD_CENTER,
-    WORLD_ZOOM
-  );
+  map.setView(US_CENTER, US_ZOOM);
 
-  loadWorldMap();
+  loadStatesMap();
 }
 
 /* =====================================================
-   08. LOAD SELF-HOSTED GEOJSON
+   08. LOAD SELF-HOSTED STATE BOUNDARIES
    ===================================================== */
 
-async function loadWorldMap() {
+async function loadStatesMap() {
   if (!map) return;
 
   try {
     const response = await fetch(
-      WORLD_URL,
+      STATES_URL,
       { cache: 'force-cache' }
     );
 
     if (!response.ok) {
       throw new Error(
-        'World map HTTP ' + response.status
+        'States map HTTP ' + response.status
       );
     }
 
     const geojson = await response.json();
 
-    if (worldLayer) {
-      map.removeLayer(worldLayer);
+    if (statesLayer) {
+      map.removeLayer(statesLayer);
     }
 
-    worldLayer = L.geoJSON(geojson, {
+    statesLayer = L.geoJSON(geojson, {
       style: {
-        color: '#666666',
-        weight: 0.8,
+        color: '#858585',
+        weight: 1.2,
         opacity: 1,
         fillColor: '#303030',
         fillOpacity: 1
       },
-
       interactive: false
     });
 
-    worldLayer.addTo(map);
+    statesLayer.addTo(map);
 
     map.invalidateSize();
 
+    // Ensure the geographic overview is framed correctly
+    // after the map container has been measured.
+    if (mode === 'overview') {
+      mapOverview();
+    }
+
     console.log(
-      'Self-hosted worldwide map loaded.'
+      'Self-hosted US states map loaded.'
     );
 
   } catch (error) {
     console.error(
-      'World map failed to load:',
+      'US states map failed to load:',
       error
     );
 
-    text('status', 'WORLD MAP UNAVAILABLE');
+    text('status', 'US MAP UNAVAILABLE');
   }
 }
 
 /* =====================================================
-   09. BUILD ALUMNI LOCATION MARKERS
+   09. ALUMNI LOCATION MARKERS
    ===================================================== */
 
 function buildMarkers() {
@@ -389,17 +390,18 @@ function highlightMarker(a) {
 }
 
 /* =====================================================
-   11. WORLDWIDE OVERVIEW
+   11. UNITED STATES OVERVIEW
    ===================================================== */
 
 function mapOverview() {
   if (map) {
-    map.flyTo(
-      WORLD_CENTER,
-      WORLD_ZOOM,
+    map.flyToBounds(
+      US_BOUNDS,
       {
+        padding: [35, 35],
         duration: 1.8,
-        easeLinearity: 0.25
+        easeLinearity: 0.25,
+        maxZoom: 5
       }
     );
   }
@@ -432,7 +434,7 @@ function triggerReveal() {
 
   panel.classList.remove('is-revealing');
 
-  // Force browser reflow to restart animations.
+  // Restart the CSS animations.
   void panel.offsetWidth;
 
   panel.classList.add('is-revealing');
@@ -456,7 +458,7 @@ function showEmpty() {
   text('location', '');
   text('highlight', '');
   text('year', '');
-  text('counter', 'WORLDWIDE NETWORK');
+  text('counter', 'US ALUMNI NETWORK');
 
   portrait('');
 }
@@ -514,7 +516,6 @@ function profile(a) {
   resetReveal();
 
   text('profile-kicker', 'ALUMNI SPOTLIGHT');
-
   text('name', a.name);
 
   text(
@@ -543,9 +544,7 @@ function profile(a) {
 
   portrait(a.headshot);
 
-  // Animate new alumni content together.
   triggerReveal();
-
   highlightMarker(a);
 
   if (map) {
@@ -596,7 +595,7 @@ function overview() {
 
   text(
     'counter',
-    'WORLDWIDE OVERVIEW'
+    'UNITED STATES OVERVIEW'
   );
 
   portrait('');
@@ -734,7 +733,7 @@ async function startApp() {
   requestAnimationFrame(animate);
 
   console.log(
-    'UNO TV Worldwide Alumni Map — Cinematic Edition started.'
+    'UNO TV US Alumni Map — Cinematic Edition started.'
   );
 }
 
