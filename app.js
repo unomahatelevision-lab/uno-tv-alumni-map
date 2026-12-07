@@ -1,9 +1,9 @@
 
 /* =====================================================
    UNO TV ALUMNI MAP
-   BROADCAST MODERN — CINEMATIC EDITION
-   United States + State Borders
-   Version 4.0
+   BROADCAST MODERN — US EDITION
+   State Borders + Cinematic Alumni Spotlights
+   Version 4.1
    ===================================================== */
 
 'use strict';
@@ -13,7 +13,7 @@
    ===================================================== */
 
 const DATA_URL = 'alumni.json';
-const STATES_URL = 'us-states.geojson';
+const STATES_URL = 'admin1-us.geojson';
 
 const DEFAULTS = {
   overviewSeconds: 8,
@@ -23,12 +23,12 @@ const DEFAULTS = {
   shuffle: true
 };
 
+// Contiguous United States overview.
 const US_CENTER = [39.5, -98.5];
 const US_ZOOM = 4;
 const SPOTLIGHT_ZOOM = 6;
 
-// Bounds for the contiguous United States.
-// Alaska and Hawaii are outside this overview.
+// Geographic bounds of the lower 48 states.
 const US_BOUNDS = [
   [24.3, -125.0],
   [49.6, -66.5]
@@ -49,6 +49,7 @@ let refreshTimer = null;
 
 let startTime = 0;
 let duration = 0;
+
 let mode = 'overview';
 let pending = null;
 
@@ -60,6 +61,7 @@ const $ = id => document.getElementById(id);
 
 function text(id, value) {
   const element = $(id);
+
   if (element) {
     element.textContent = value ?? '';
   }
@@ -70,7 +72,9 @@ function text(id, value) {
    ===================================================== */
 
 function valid(a) {
-  if (!a || a.published !== true) return false;
+  if (!a || a.published !== true) {
+    return false;
+  }
 
   if (
     typeof a.name !== 'string' ||
@@ -82,10 +86,10 @@ function valid(a) {
   if (
     a.latitude === null ||
     a.longitude === null ||
-    a.latitude === '' ||
-    a.longitude === '' ||
     a.latitude === undefined ||
-    a.longitude === undefined
+    a.longitude === undefined ||
+    a.latitude === '' ||
+    a.longitude === ''
   ) {
     return false;
   }
@@ -176,8 +180,17 @@ async function loadData() {
         : 'NO PUBLISHED ALUMNI'
     );
 
+    console.log(
+      'UNO TV: Loaded ' +
+      nextAlumni.length +
+      ' approved alumni.'
+    );
+
   } catch (error) {
-    console.warn('Alumni data refresh failed:', error);
+    console.warn(
+      'Alumni data refresh failed:',
+      error
+    );
 
     text(
       'status',
@@ -283,7 +296,7 @@ async function loadStatesMap() {
   try {
     const response = await fetch(
       STATES_URL,
-      { cache: 'force-cache' }
+      { cache: 'no-cache' }
     );
 
     if (!response.ok) {
@@ -294,11 +307,46 @@ async function loadStatesMap() {
 
     const geojson = await response.json();
 
+    if (
+      !geojson ||
+      geojson.type !== 'FeatureCollection' ||
+      !Array.isArray(geojson.features)
+    ) {
+      throw new Error(
+        'Invalid US states GeoJSON file'
+      );
+    }
+
     if (statesLayer) {
       map.removeLayer(statesLayer);
     }
 
-    statesLayer = L.geoJSON(geojson, {
+    // Display the lower 48 states.
+    // Alaska and Hawaii remain available
+    // in the original geographic data.
+    const lower48 = {
+      type: 'FeatureCollection',
+      features: geojson.features.filter(feature => {
+        const properties = feature.properties || {};
+
+        const stateCode = String(
+          properties.code || ''
+        ).toUpperCase();
+
+        const stateName = String(
+          properties.name || ''
+        ).toLowerCase();
+
+        return (
+          stateCode !== 'AK' &&
+          stateCode !== 'HI' &&
+          stateName !== 'alaska' &&
+          stateName !== 'hawaii'
+        );
+      })
+    };
+
+    statesLayer = L.geoJSON(lower48, {
       style: {
         color: '#858585',
         weight: 1.2,
@@ -306,6 +354,7 @@ async function loadStatesMap() {
         fillColor: '#303030',
         fillOpacity: 1
       },
+
       interactive: false
     });
 
@@ -313,14 +362,12 @@ async function loadStatesMap() {
 
     map.invalidateSize();
 
-    // Ensure the geographic overview is framed correctly
-    // after the map container has been measured.
     if (mode === 'overview') {
       mapOverview();
     }
 
     console.log(
-      'Self-hosted US states map loaded.'
+      'UNO TV: US state boundaries loaded.'
     );
 
   } catch (error) {
@@ -330,11 +377,19 @@ async function loadStatesMap() {
     );
 
     text('status', 'US MAP UNAVAILABLE');
+
+    const fallback = $('map-fallback');
+
+    if (fallback) {
+      fallback.hidden = false;
+      fallback.textContent =
+        'US state map unavailable. Alumni profiles continue rotating.';
+    }
   }
 }
 
 /* =====================================================
-   09. ALUMNI LOCATION MARKERS
+   09. BUILD ALUMNI MARKERS
    ===================================================== */
 
 function buildMarkers() {
@@ -434,7 +489,7 @@ function triggerReveal() {
 
   panel.classList.remove('is-revealing');
 
-  // Restart the CSS animations.
+  // Restart CSS reveal animations.
   void panel.offsetWidth;
 
   panel.classList.add('is-revealing');
@@ -449,6 +504,7 @@ function showEmpty() {
 
   text('profile-kicker', 'UNO TV ALUMNI NETWORK');
   text('name', 'UNO TV Alumni');
+
   text(
     'role',
     'Add approved alumni to your Excel directory.'
