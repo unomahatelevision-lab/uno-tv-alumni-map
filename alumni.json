@@ -1,40 +1,22 @@
 {
   "alumni": [
     {
-      "city": "New York",
+      "city": "Ames",
       "country": "USA",
-      "employer": "Sample Broadcast Network",
+      "employer": "Iowa State Athletics",
       "featured": true,
       "headshot": "",
       "highlight": "Sample record only; replace before publishing.",
-      "id": "DEMO-001",
-      "industry": "Broadcast Journalism",
-      "latitude": 40.7128,
-      "longitude": -74.006,
+      "id": "UNO-001",
+      "industry": "Sports Broadcasting",
+      "latitude": 42.0262,
+      "longitude": -93.648,
       "name": "Phil Manley",
       "order": 1,
       "published": true,
-      "role": "Producer",
-      "state": "NY",
-      "year": "2018"
-    },
-    {
-      "city": "Los Angeles",
-      "country": "USA",
-      "employer": "Sample Studio",
-      "featured": false,
-      "headshot": "",
-      "highlight": "Sample record only; replace before publishing.",
-      "id": "DEMO-002",
-      "industry": "Film & Television",
-      "latitude": 34.0522,
-      "longitude": -118.2437,
-      "name": "Sample Alum - Replace Me",
-      "order": 2,
-      "published": true,
-      "role": "Editor",
-      "state": "CA",
-      "year": "2020"
+      "role": "Associate Director of Game Presentation",
+      "state": "IA",
+      "year": "2013"
     }
   ],
   "settings": {
