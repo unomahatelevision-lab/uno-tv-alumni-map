@@ -1,7 +1,7 @@
 /* =====================================================
    UNO TV ALUMNI MAP
-   BROADCAST MODERN EDITION — VERSION 4.2
-   Official UNO TV Logo + US Map + Cinematic Animation
+   BROADCAST MODERN — CARTO DARK MATTER EDITION
+   Version 5.1
    ===================================================== */
 
 
@@ -90,7 +90,7 @@ body {
 
 
 /* =====================================================
-   04. BROADCAST HEADER + OFFICIAL UNO TV LOGO
+   04. HEADER + UNO TV LOGO
    ===================================================== */
 
 header {
@@ -105,8 +105,6 @@ header {
   padding-bottom: 1.5vh;
 }
 
-/* LOGO CONTAINER */
-
 .brand {
   display: flex;
   flex-direction: column;
@@ -116,8 +114,6 @@ header {
   gap: 12px;
   min-width: 0;
 }
-
-/* OFFICIAL UNO TV LOGO */
 
 .uno-tv-logo {
   display: block;
@@ -132,8 +128,6 @@ header {
   object-position: left center;
 }
 
-/* BRAND TAGLINE */
-
 .brand .subtitle {
   color: #D0D0D0;
 
@@ -142,8 +136,6 @@ header {
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
-
-/* HEADER BADGE */
 
 .tag {
   background: var(--uno-red);
@@ -162,7 +154,7 @@ header {
 
 
 /* =====================================================
-   05. MAIN DISPLAY GRID
+   05. MAIN GRID
    ===================================================== */
 
 .stage {
@@ -181,7 +173,7 @@ header {
 
 
 /* =====================================================
-   06. UNITED STATES MAP PANEL
+   06. MAP PANEL
    ===================================================== */
 
 .mapbox {
@@ -193,8 +185,6 @@ header {
 
   background: #151515;
 }
-
-/* MAP RED ACCENT */
 
 .mapbox::before {
   content: "";
@@ -212,8 +202,6 @@ header {
   pointer-events: none;
 }
 
-/* MAP INNER SHADOW */
-
 .mapbox::after {
   content: "";
 
@@ -228,8 +216,6 @@ header {
   z-index: 500;
 }
 
-/* LEAFLET MAP */
-
 #map {
   width: 100%;
   height: 100%;
@@ -242,15 +228,41 @@ header {
   font-family: var(--font-primary);
 }
 
-/* HIDE DEFAULT CONTROLS */
+/* =====================================================
+   07. CARTO MAP ATTRIBUTION
+   ===================================================== */
+
+/* Keep attribution visible for CARTO and OSM */
 
 .leaflet-control-container {
+  display: block;
+}
+
+.leaflet-control-attribution {
+  background: rgba(0, 0, 0, 0.65) !important;
+  color: #CCCCCC !important;
+
+  font-size: 10px !important;
+  line-height: 1.3;
+
+  padding: 3px 6px !important;
+  border-radius: 2px;
+}
+
+.leaflet-control-attribution a {
+  color: #FFFFFF !important;
+  text-decoration: none;
+}
+
+.leaflet-control-attribution a:hover {
+  text-decoration: underline;
+}
+
+.leaflet-control-zoom {
   display: none;
 }
 
-/* GEOJSON STATE BOUNDARIES
-   Colors are controlled inside app.js.
-*/
+/* GeoJSON state border colors are set in app.js */
 
 .leaflet-interactive {
   outline: none;
@@ -258,7 +270,7 @@ header {
 
 
 /* =====================================================
-   07. ALUMNI LOCATION MARKERS
+   08. ALUMNI LOCATION MARKERS
    ===================================================== */
 
 .marker {
@@ -279,8 +291,6 @@ header {
     box-shadow 0.4s ease,
     transform 0.4s ease;
 }
-
-/* ACTIVE ALUMNI MARKER */
 
 .marker.active {
   width: 19px;
@@ -309,7 +319,7 @@ header {
 
 
 /* =====================================================
-   08. MAP LABELS
+   09. MAP LABELS
    ===================================================== */
 
 .map-label {
@@ -330,8 +340,6 @@ header {
   text-shadow:
     0 2px 12px rgba(0, 0, 0, 0.9);
 }
-
-/* MAP FALLBACK MESSAGE */
 
 .map-fallback {
   position: absolute;
@@ -354,7 +362,7 @@ header {
 
 
 /* =====================================================
-   09. ALUMNI PROFILE PANEL
+   10. ALUMNI PROFILE PANEL
    ===================================================== */
 
 .profile {
@@ -378,7 +386,7 @@ header {
 
 
 /* =====================================================
-   10. CINEMATIC ALUMNI HEADSHOT
+   11. CINEMATIC HEADSHOT
    ===================================================== */
 
 .portrait {
@@ -411,8 +419,6 @@ header {
   letter-spacing: 0.12em;
 }
 
-/* CINEMATIC HEADSHOT GRADIENT */
-
 .portrait::after {
   content: "";
 
@@ -429,15 +435,13 @@ header {
   pointer-events: none;
 }
 
-/* HIDE PLACEHOLDER WHEN PHOTO LOADS */
-
 .portrait.has-photo span {
   display: none;
 }
 
 
 /* =====================================================
-   11. ALUMNI PROFILE INFORMATION
+   12. PROFILE INFORMATION
    ===================================================== */
 
 .profile-content {
@@ -451,8 +455,6 @@ header {
 
   border-top: 4px solid var(--uno-red);
 }
-
-/* ANIMATED RED ACCENT */
 
 .profile-content::before {
   content: "";
@@ -468,8 +470,6 @@ header {
   transform-origin: left;
 }
 
-/* PROFILE KICKER */
-
 .eyebrow {
   color: var(--uno-white);
 
@@ -478,8 +478,6 @@ header {
   letter-spacing: 0.20em;
   text-transform: uppercase;
 }
-
-/* ALUMNI NAME */
 
 h2 {
   margin: 0.25em 0;
@@ -492,8 +490,6 @@ h2 {
   line-height: 1.02;
 }
 
-/* GRADUATION YEAR */
-
 .grad {
   color: #FF777D;
 
@@ -501,8 +497,6 @@ h2 {
   font-weight: 800;
   letter-spacing: 0.10em;
 }
-
-/* JOB TITLE */
 
 .role {
   margin-top: 1.2vh;
@@ -514,8 +508,6 @@ h2 {
   line-height: 1.2;
 }
 
-/* EMPLOYER AND LOCATION */
-
 .employer,
 .location {
   margin-top: 0.6vh;
@@ -525,8 +517,6 @@ h2 {
   font-size: clamp(13px, 1.1vw, 23px);
   line-height: 1.3;
 }
-
-/* CAREER HIGHLIGHT */
 
 .highlight {
   margin-top: 1.8vh;
@@ -548,7 +538,7 @@ h2 {
 
 
 /* =====================================================
-   12. CINEMATIC REVEAL ANIMATIONS
+   13. CINEMATIC REVEAL ANIMATIONS
    ===================================================== */
 
 .profile.is-revealing .portrait {
@@ -596,8 +586,6 @@ h2 {
     textReveal 0.85s 0.82s var(--motion-ease) both;
 }
 
-/* HEADSHOT REVEAL */
-
 @keyframes portraitReveal {
   from {
     opacity: 0;
@@ -610,8 +598,6 @@ h2 {
   }
 }
 
-/* RED ACCENT SWEEP */
-
 @keyframes accentSweep {
   from {
     transform: scaleX(0);
@@ -621,8 +607,6 @@ h2 {
     transform: scaleX(1);
   }
 }
-
-/* STAGGERED TEXT REVEAL */
 
 @keyframes textReveal {
   from {
@@ -638,7 +622,7 @@ h2 {
 
 
 /* =====================================================
-   13. PROFILE FOOTER
+   14. PROFILE FOOTER
    ===================================================== */
 
 .profile-bottom {
@@ -652,7 +636,7 @@ h2 {
 
 
 /* =====================================================
-   14. ROTATION PROGRESS BAR
+   15. ROTATION PROGRESS BAR
    ===================================================== */
 
 .progress {
@@ -676,7 +660,7 @@ h2 {
 
 
 /* =====================================================
-   15. DISPLAY FOOTER
+   16. DISPLAY FOOTER
    ===================================================== */
 
 footer {
@@ -702,7 +686,7 @@ footer {
 
 
 /* =====================================================
-   16. EXISTING FADE SUPPORT
+   17. EXISTING FADE SUPPORT
    ===================================================== */
 
 .fade {
@@ -723,7 +707,7 @@ footer {
 
 
 /* =====================================================
-   17. RESPONSIVE LAYOUT — VERTICAL SCREENS
+   18. RESPONSIVE LAYOUT
    ===================================================== */
 
 @media (max-aspect-ratio: 1/1) {
@@ -750,11 +734,6 @@ footer {
   }
 }
 
-
-/* =====================================================
-   18. RESPONSIVE LOGO SCALING
-   ===================================================== */
-
 @media (max-width: 900px) {
 
   .uno-tv-logo {
@@ -767,11 +746,6 @@ footer {
     letter-spacing: 0.12em;
   }
 }
-
-
-/* =====================================================
-   19. SMALL SCREEN ADJUSTMENTS
-   ===================================================== */
 
 @media (max-width: 700px) {
 
@@ -800,7 +774,7 @@ footer {
 
 
 /* =====================================================
-   20. REDUCED MOTION SUPPORT
+   19. REDUCED MOTION SUPPORT
    ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
