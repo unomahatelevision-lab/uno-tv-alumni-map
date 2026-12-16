@@ -1,13 +1,13 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="utf-8">
+
+  <meta charset="UTF-8">
 
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1"
+    content="width=device-width, initial-scale=1.0"
   >
 
   <meta
@@ -15,46 +15,66 @@
     content="#080808"
   >
 
-  <title>UNO Television | Worldwide Alumni Map</title>
+  <meta
+    name="description"
+    content="UNO Television Alumni Map — highlighting University of Nebraska Omaha television alumni and their careers across the United States."
+  >
 
-  <!-- Leaflet mapping library -->
+  <title>UNO Television | Alumni Map</title>
+
+  <!-- =====================================
+       LEAFLET MAP STYLESHEET
+       ===================================== -->
+
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   >
 
-  <!-- UNO TV Broadcast Modern styling -->
+  <!-- =====================================
+       UNO TV BROADCAST MODERN STYLESHEET
+       ===================================== -->
+
   <link
     rel="stylesheet"
     href="styles.css"
   >
+
 </head>
 
 <body>
 
+  <!-- =====================================
+       MAIN FULLSCREEN LOBBY DISPLAY
+       ===================================== -->
+
   <main class="screen">
 
     <!-- =====================================
-         BROADCAST HEADER
+         HEADER / UNO TV BRANDING
          ===================================== -->
 
     <header>
 
       <div class="brand">
 
-        <div class="eyebrow">
-          UNIVERSITY OF NEBRASKA OMAHA
-        </div>
+        <!-- OFFICIAL UNO TV LOGO -->
 
-        <h1>
-          UNO <span>TELEVISION</span>
-        </h1>
+        <img
+          src="assets/UNOTV_TYPE_H_4C_WHT.png"
+          alt="UNO Television"
+          class="uno-tv-logo"
+        >
+
+        <!-- BRAND TAGLINE -->
 
         <div class="subtitle">
           FROM OMAHA TO EVERYWHERE
         </div>
 
       </div>
+
+      <!-- HEADER BADGE -->
 
       <div class="tag">
         ALUMNI SPOTLIGHT
@@ -63,33 +83,39 @@
     </header>
 
     <!-- =====================================
-         MAIN DISPLAY STAGE
+         MAIN CONTENT AREA
          ===================================== -->
 
     <section class="stage">
 
       <!-- =================================
-           WORLD MAP PANEL
+           UNITED STATES ALUMNI MAP
            ================================= -->
 
       <div class="mapbox">
 
+        <!-- LEAFLET MAP CONTAINER -->
+
         <div
           id="map"
           role="img"
-          aria-label="Worldwide map showing UNO Television alumni career locations"
+          aria-label="United States map showing UNO Television alumni career locations and state boundaries"
         ></div>
+
+        <!-- MAP LABEL -->
 
         <div class="map-label">
           WHERE OUR ALUMNI ARE MAKING AN IMPACT
         </div>
+
+        <!-- MAP FALLBACK MESSAGE -->
 
         <div
           class="map-fallback"
           id="map-fallback"
           hidden
         >
-          World map unavailable.
+          United States map unavailable.
           Alumni profiles will continue rotating.
         </div>
 
@@ -110,9 +136,11 @@
           <span>UNO TV</span>
         </div>
 
-        <!-- ALUMNI PROFILE DETAILS -->
+        <!-- ALUMNI PROFILE INFORMATION -->
 
         <div class="profile-content">
+
+          <!-- PROFILE KICKER -->
 
           <div
             class="eyebrow"
@@ -121,32 +149,43 @@
             ALUMNI NETWORK
           </div>
 
+          <!-- GRADUATION YEAR -->
+
           <div
             class="grad"
             id="year"
           ></div>
 
+          <!-- ALUMNI NAME -->
+
           <h2 id="name">
             Our alumni. Everywhere.
           </h2>
+
+          <!-- JOB TITLE -->
 
           <div
             class="role"
             id="role"
           >
-            Building careers across media
-            and production.
+            Building careers across media and production.
           </div>
+
+          <!-- EMPLOYER -->
 
           <div
             class="employer"
             id="employer"
           ></div>
 
+          <!-- LOCATION -->
+
           <div
             class="location"
             id="location"
           ></div>
+
+          <!-- CAREER HIGHLIGHT -->
 
           <p
             class="highlight"
@@ -155,7 +194,9 @@
 
         </div>
 
-        <!-- PROFILE ROTATION INDICATOR -->
+        <!-- =================================
+             PROFILE ROTATION INDICATOR
+             ================================= -->
 
         <div class="profile-bottom">
 
@@ -182,16 +223,20 @@
 
     <footer>
 
+      <!-- FOOTER BRANDING -->
+
       <div class="footer-brand">
         UNO TELEVISION
         <span class="dot">●</span>
-        ALUMNI AROUND THE WORLD
+        ALUMNI ACROSS THE COUNTRY
       </div>
+
+      <!-- LIVE SYSTEM STATUS -->
 
       <div class="footer-status">
 
         <span>
-          WORLDWIDE ALUMNI NETWORK
+          UNITED STATES ALUMNI NETWORK
         </span>
 
         &nbsp; | &nbsp;
@@ -207,10 +252,14 @@
   </main>
 
   <!-- =====================================
-       JAVASCRIPT
+       LEAFLET JAVASCRIPT LIBRARY
        ===================================== -->
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- =====================================
+       UNO TV ALUMNI MAP APPLICATION
+       ===================================== -->
 
   <script src="app.js"></script>
 
