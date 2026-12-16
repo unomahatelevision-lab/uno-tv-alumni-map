@@ -33,7 +33,7 @@ const STATES_URL = 'admin1-us.geojson';
    through your MapTiler dashboard.
 */
 
-const MAPTILER_KEY = 'YOUR_MAPTILER_KEY';
+const MAPTILER_KEY = 'BpfbHi5iMD7hnKK27y0A';
 
 const MAPTILER_STYLE = 'dataviz-v4';
 
