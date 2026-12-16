@@ -1,17 +1,47 @@
-/* =====================================================
+/* ============================================================
    UNO TV ALUMNI MAP
-   BROADCAST MODERN — CARTO DARK MATTER EDITION
-   Version 5.0
-   ===================================================== */
+   MAPTILER DATAVIZ V4 EDITION
+   Version 6.0
+
+   Features:
+   - MapTiler Dataviz v4 Light
+   - United States overview with state boundaries
+   - Cinematic city-level zoom
+   - Randomized alumni rotation
+   - No immediate repeats between cycles
+   - Headshot preloading
+   - Automatic Excel/GitHub data synchronization
+   - Yodeck compatibility
+   ============================================================ */
 
 'use strict';
 
-/* =====================================================
+/* ============================================================
    01. CONFIGURATION
-   ===================================================== */
+   ============================================================ */
 
 const DATA_URL = 'alumni.json';
 const STATES_URL = 'admin1-us.geojson';
+
+/*
+   MAPTILER CONFIGURATION
+
+   Replace YOUR_MAPTILER_KEY with your browser API key.
+
+   IMPORTANT:
+   Restrict the key to your GitHub Pages website
+   through your MapTiler dashboard.
+*/
+
+const MAPTILER_KEY = 'YOUR_MAPTILER_KEY';
+
+const MAPTILER_STYLE = 'dataviz-v4';
+
+const MAPTILER_TILES =
+  'https://api.maptiler.com/maps/' +
+  MAPTILER_STYLE +
+  '/256/{z}/{x}/{y}.png?key=' +
+  encodeURIComponent(MAPTILER_KEY);
 
 const DEFAULTS = {
   overviewSeconds: 8,
@@ -21,7 +51,10 @@ const DEFAULTS = {
   shuffle: true
 };
 
+/* United States geographic configuration */
+
 const US_CENTER = [39.5, -98.5];
+
 const US_ZOOM = 4;
 
 const US_BOUNDS = [
@@ -29,11 +62,14 @@ const US_BOUNDS = [
   [49.6, -66.5]
 ];
 
+/* Cinematic city-level zoom */
+
 const SPOTLIGHT_ZOOM = 11;
 const SPOTLIGHT_DURATION = 3.0;
 
-const CARTO_TILES =
-  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+/* ============================================================
+   02. APPLICATION STATE
+   ============================================================ */
 
 let config = { ...DEFAULTS };
 
@@ -55,13 +91,15 @@ let duration = 0;
 let mode = 'overview';
 let pending = null;
 
+let lastAlumniId = null;
+
 const imageCache = new Map();
 
 const $ = id => document.getElementById(id);
 
-/* =====================================================
-   02. UTILITIES
-   ===================================================== */
+/* ============================================================
+   03. UTILITIES
+   ============================================================ */
 
 function text(id, value) {
   const element = $(id);
@@ -72,12 +110,16 @@ function text(id, value) {
 }
 
 function valid(a) {
-  if (!a || a.published !== true) return false;
+  if (!a || a.published !== true) {
+    return false;
+  }
 
   if (
     typeof a.name !== 'string' ||
     !a.name.trim()
-  ) return false;
+  ) {
+    return false;
+  }
 
   if (
     a.latitude === null ||
@@ -86,16 +128,18 @@ function valid(a) {
     a.longitude === undefined ||
     a.latitude === '' ||
     a.longitude === ''
-  ) return false;
+  ) {
+    return false;
+  }
 
-  const lat = Number(a.latitude);
-  const lon = Number(a.longitude);
+  const latitude = Number(a.latitude);
+  const longitude = Number(a.longitude);
 
   return (
-    Number.isFinite(lat) &&
-    Number.isFinite(lon) &&
-    Math.abs(lat) <= 90 &&
-    Math.abs(lon) <= 180
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    Math.abs(latitude) <= 90 &&
+    Math.abs(longitude) <= 180
   );
 }
 
@@ -130,9 +174,9 @@ function sanitize(a) {
   };
 }
 
-/* =====================================================
-   03. ALUMNI DATA
-   ===================================================== */
+/* ============================================================
+   04. ALUMNI DATA
+   ============================================================ */
 
 async function loadData() {
   try {
@@ -142,7 +186,9 @@ async function loadData() {
     );
 
     if (!response.ok) {
-      throw new Error('Alumni HTTP ' + response.status);
+      throw new Error(
+        'Alumni HTTP ' + response.status
+      );
     }
 
     const data = await response.json();
@@ -177,7 +223,10 @@ async function loadData() {
     );
 
   } catch (error) {
-    console.warn('Alumni refresh failed:', error);
+    console.warn(
+      'Alumni refresh failed:',
+      error
+    );
 
     text(
       'status',
@@ -203,13 +252,15 @@ function applyPending() {
   startDataRefresh();
 }
 
-/* =====================================================
-   04. RANDOM PLAYLIST
-   ===================================================== */
+/* ============================================================
+   05. RANDOMIZED ALUMNI PLAYLIST
+   ============================================================ */
 
 function shuffle(array) {
   for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(
+      Math.random() * (i + 1)
+    );
 
     [array[i], array[j]] = [
       array[j],
@@ -227,18 +278,43 @@ function buildQueue() {
 
   if (config.shuffle) {
     shuffle(queue);
+
+    /*
+       Prevent the first alum in the new cycle
+       from matching the last alum shown.
+    */
+
+    if (
+      queue.length > 1 &&
+      queue[0].id === lastAlumniId
+    ) {
+      const swapIndex =
+        1 + Math.floor(
+          Math.random() * (queue.length - 1)
+        );
+
+      [queue[0], queue[swapIndex]] = [
+        queue[swapIndex],
+        queue[0]
+      ];
+    }
   }
 
   index = 0;
 }
 
-/* =====================================================
-   05. INITIALIZE MAP
-   ===================================================== */
+/* ============================================================
+   06. INITIALIZE MAP
+   ============================================================ */
 
 function initMap() {
   if (typeof L === 'undefined') {
     text('status', 'MAP LIBRARY UNAVAILABLE');
+
+    console.error(
+      'UNO TV: Leaflet was not loaded.'
+    );
+
     return;
   }
 
@@ -261,19 +337,34 @@ function initMap() {
     preferCanvas: true
   });
 
-  map.setView(US_CENTER, US_ZOOM);
+  map.setView(
+    US_CENTER,
+    US_ZOOM
+  );
 
-  /* CARTO DARK MATTER BASEMAP */
+  /* MAPTILER DATAVIZ V4 BASEMAP */
 
-  tileLayer = L.tileLayer(CARTO_TILES, {
-    subdomains: 'abcd',
-    maxZoom: 19,
-    maxNativeZoom: 19,
-    attribution:
-      '&copy; OpenStreetMap contributors &copy; CARTO'
-  });
+  tileLayer = L.tileLayer(
+    MAPTILER_TILES,
+    {
+      tileSize: 256,
+      maxZoom: 19,
+      maxNativeZoom: 19,
+
+      attribution:
+        '&copy; MapTiler ' +
+        '&copy; OpenStreetMap contributors'
+    }
+  );
 
   tileLayer.addTo(map);
+
+  tileLayer.on('tileerror', function(error) {
+    console.warn(
+      'UNO TV: MapTiler tile failed.',
+      error
+    );
+  });
 
   /* SELF-HOSTED STATE BOUNDARIES */
 
@@ -281,12 +372,14 @@ function initMap() {
 
   map.invalidateSize();
 
-  console.log('UNO TV: CARTO Dark Matter enabled.');
+  console.log(
+    'UNO TV: MapTiler Dataviz v4 initialized.'
+  );
 }
 
-/* =====================================================
-   06. LOAD STATE BOUNDARIES
-   ===================================================== */
+/* ============================================================
+   07. LOAD STATE BOUNDARIES
+   ============================================================ */
 
 async function loadStatesMap() {
   if (!map) return;
@@ -298,7 +391,9 @@ async function loadStatesMap() {
     );
 
     if (!response.ok) {
-      throw new Error('States HTTP ' + response.status);
+      throw new Error(
+        'States HTTP ' + response.status
+      );
     }
 
     const geojson = await response.json();
@@ -308,47 +403,56 @@ async function loadStatesMap() {
       geojson.type !== 'FeatureCollection' ||
       !Array.isArray(geojson.features)
     ) {
-      throw new Error('Invalid states GeoJSON');
+      throw new Error(
+        'Invalid states GeoJSON'
+      );
     }
 
     const lower48 = {
       type: 'FeatureCollection',
-      features: geojson.features.filter(feature => {
-        const p = feature.properties || {};
 
-        const code = String(
-          p.code || ''
-        ).toUpperCase();
+      features: geojson.features.filter(
+        feature => {
+          const properties =
+            feature.properties || {};
 
-        const name = String(
-          p.name || ''
-        ).toLowerCase();
+          const code = String(
+            properties.code || ''
+          ).toUpperCase();
 
-        return (
-          code !== 'AK' &&
-          code !== 'HI' &&
-          name !== 'alaska' &&
-          name !== 'hawaii'
-        );
-      })
+          const name = String(
+            properties.name || ''
+          ).toLowerCase();
+
+          return (
+            code !== 'AK' &&
+            code !== 'HI' &&
+            name !== 'alaska' &&
+            name !== 'hawaii'
+          );
+        }
+      )
     };
 
     if (statesLayer) {
       map.removeLayer(statesLayer);
     }
 
-    statesLayer = L.geoJSON(lower48, {
-      style: {
-        color: '#858585',
-        weight: 1.2,
-        opacity: 0.8,
+    statesLayer = L.geoJSON(
+      lower48,
+      {
+        style: {
+          color: '#858585',
+          weight: 1.2,
+          opacity: 0.8,
 
-        // Transparent fill reveals streets.
-        fillOpacity: 0
-      },
+          /* Keep streets visible */
+          fillOpacity: 0
+        },
 
-      interactive: false
-    });
+        interactive: false
+      }
+    );
 
     statesLayer.addTo(map);
 
@@ -356,18 +460,26 @@ async function loadStatesMap() {
       mapOverview();
     }
 
-    console.log('UNO TV: State borders loaded.');
+    console.log(
+      'UNO TV: State boundaries loaded.'
+    );
 
   } catch (error) {
-    console.error('State boundaries failed:', error);
+    console.error(
+      'UNO TV: State boundaries failed.',
+      error
+    );
 
-    text('status', 'STATE BOUNDARIES UNAVAILABLE');
+    text(
+      'status',
+      'STATE BOUNDARIES UNAVAILABLE'
+    );
   }
 }
 
-/* =====================================================
-   07. ALUMNI MARKERS
-   ===================================================== */
+/* ============================================================
+   08. ALUMNI LOCATION MARKERS
+   ============================================================ */
 
 function buildMarkers() {
   if (!map) return;
@@ -390,7 +502,8 @@ function buildMarkers() {
       [a.latitude, a.longitude],
       {
         icon,
-        interactive: false
+        interactive: false,
+        keyboard: false
       }
     ).addTo(map);
 
@@ -416,9 +529,9 @@ function highlightMarker(a) {
   });
 }
 
-/* =====================================================
-   08. MAP CAMERA
-   ===================================================== */
+/* ============================================================
+   09. MAP CAMERA
+   ============================================================ */
 
 function mapOverview() {
   if (map) {
@@ -451,18 +564,31 @@ function mapSpotlight(a) {
   highlightMarker(a);
 }
 
-/* =====================================================
-   09. IMAGE PRELOADING
-   ===================================================== */
+/* ============================================================
+   10. IMAGE PRELOADING
+   ============================================================ */
 
 function preloadImage(url) {
-  if (!/^https:\/\//i.test(url || '')) return;
+  if (!/^https:\/\//i.test(url || '')) {
+    return;
+  }
 
-  if (imageCache.has(url)) return;
+  if (imageCache.has(url)) {
+    return;
+  }
 
   const image = new Image();
 
   imageCache.set(url, image);
+
+  image.onerror = () => {
+    console.warn(
+      'UNO TV: Headshot preload failed.',
+      url
+    );
+
+    imageCache.delete(url);
+  };
 
   image.src = url;
 }
@@ -475,9 +601,9 @@ function preloadUpcoming() {
   }
 }
 
-/* =====================================================
-   10. HEADSHOT DISPLAY
-   ===================================================== */
+/* ============================================================
+   11. HEADSHOT DISPLAY
+   ============================================================ */
 
 function portrait(url) {
   const element = $('portrait');
@@ -488,7 +614,9 @@ function portrait(url) {
   element.style.backgroundImage = '';
   element.dataset.request = url || '';
 
-  if (!/^https:\/\//i.test(url || '')) return;
+  if (!/^https:\/\//i.test(url || '')) {
+    return;
+  }
 
   let image = imageCache.get(url);
 
@@ -497,8 +625,12 @@ function portrait(url) {
     image = imageCache.get(url);
   }
 
+  if (!image) return;
+
   const showImage = () => {
-    if (element.dataset.request !== url) return;
+    if (element.dataset.request !== url) {
+      return;
+    }
 
     element.style.backgroundImage =
       `linear-gradient(
@@ -510,7 +642,10 @@ function portrait(url) {
     element.classList.add('has-photo');
   };
 
-  if (image.complete && image.naturalWidth > 0) {
+  if (
+    image.complete &&
+    image.naturalWidth > 0
+  ) {
     showImage();
   } else {
     image.addEventListener(
@@ -522,47 +657,62 @@ function portrait(url) {
     image.addEventListener(
       'error',
       () => {
-        console.warn('Headshot failed:', url);
+        console.warn(
+          'UNO TV: Headshot failed.',
+          url
+        );
       },
       { once: true }
     );
   }
 }
 
-/* =====================================================
-   11. CINEMATIC ANIMATIONS
-   ===================================================== */
+/* ============================================================
+   12. CINEMATIC PROFILE ANIMATIONS
+   ============================================================ */
 
 function resetReveal() {
-  const panel = document.querySelector('.profile');
+  const panel =
+    document.querySelector('.profile');
 
   if (panel) {
-    panel.classList.remove('is-revealing');
+    panel.classList.remove(
+      'is-revealing'
+    );
   }
 
   $('name')?.classList.remove('fade');
 }
 
 function triggerReveal() {
-  const panel = document.querySelector('.profile');
+  const panel =
+    document.querySelector('.profile');
 
   if (!panel) return;
 
-  panel.classList.remove('is-revealing');
+  panel.classList.remove(
+    'is-revealing'
+  );
 
   void panel.offsetWidth;
 
-  panel.classList.add('is-revealing');
+  panel.classList.add(
+    'is-revealing'
+  );
 }
 
-/* =====================================================
-   12. EMPTY STATE
-   ===================================================== */
+/* ============================================================
+   13. EMPTY DISPLAY
+   ============================================================ */
 
 function showEmpty() {
   resetReveal();
 
-  text('profile-kicker', 'UNO TV ALUMNI NETWORK');
+  text(
+    'profile-kicker',
+    'UNO TV ALUMNI NETWORK'
+  );
+
   text('name', 'UNO TV Alumni');
 
   text(
@@ -579,14 +729,18 @@ function showEmpty() {
   portrait('');
 }
 
-/* =====================================================
-   13. ALUMNI SPOTLIGHT
-   ===================================================== */
+/* ============================================================
+   14. ALUMNI SPOTLIGHT
+   ============================================================ */
 
 function profile(a) {
   resetReveal();
 
-  text('profile-kicker', 'ALUMNI SPOTLIGHT');
+  text(
+    'profile-kicker',
+    'ALUMNI SPOTLIGHT'
+  );
+
   text('name', a.name);
 
   text(
@@ -622,9 +776,9 @@ function profile(a) {
   preloadUpcoming();
 }
 
-/* =====================================================
-   14. OVERVIEW
-   ===================================================== */
+/* ============================================================
+   15. OVERVIEW
+   ============================================================ */
 
 function overview() {
   mode = 'overview';
@@ -672,9 +826,9 @@ function overview() {
   );
 }
 
-/* =====================================================
-   15. CONTINUOUS ROTATION
-   ===================================================== */
+/* ============================================================
+   16. CONTINUOUS ALUMNI ROTATION
+   ============================================================ */
 
 function next() {
   if (!queue.length) {
@@ -689,7 +843,11 @@ function next() {
 
   mode = 'spotlight';
 
-  profile(queue[index]);
+  const currentAlum = queue[index];
+
+  profile(currentAlum);
+
+  lastAlumniId = currentAlum.id;
 
   schedule(
     Math.max(
@@ -716,9 +874,9 @@ function next() {
   );
 }
 
-/* =====================================================
-   16. TIMER
-   ===================================================== */
+/* ============================================================
+   17. ROTATION TIMER
+   ============================================================ */
 
 function schedule(seconds, callback) {
   clearTimeout(activeTimer);
@@ -738,31 +896,36 @@ function schedule(seconds, callback) {
   );
 }
 
-/* =====================================================
-   17. PROGRESS ANIMATION
-   ===================================================== */
+/* ============================================================
+   18. PROGRESS BAR ANIMATION
+   ============================================================ */
 
 function animate(time) {
   const progress = $('progress-fill');
 
-  if (progress && duration > 0) {
+  if (
+    progress &&
+    duration > 0
+  ) {
     const percent = Math.min(
       100,
       Math.max(
         0,
-        (time - startTime) / duration * 100
+        (time - startTime) /
+        duration * 100
       )
     );
 
-    progress.style.width = percent + '%';
+    progress.style.width =
+      percent + '%';
   }
 
   requestAnimationFrame(animate);
 }
 
-/* =====================================================
-   18. DATA REFRESH
-   ===================================================== */
+/* ============================================================
+   19. AUTOMATIC DATA REFRESH
+   ============================================================ */
 
 function startDataRefresh() {
   if (refreshTimer) {
@@ -780,9 +943,9 @@ function startDataRefresh() {
   );
 }
 
-/* =====================================================
-   19. STARTUP
-   ===================================================== */
+/* ============================================================
+   20. APPLICATION STARTUP
+   ============================================================ */
 
 async function startApp() {
   initMap();
@@ -796,7 +959,7 @@ async function startApp() {
   requestAnimationFrame(animate);
 
   console.log(
-    'UNO TV Alumni Map — CARTO Dark Matter started.'
+    'UNO TV Alumni Map — MapTiler Dataviz v4 started.'
   );
 }
 
