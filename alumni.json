@@ -145,6 +145,24 @@
       "year": "2023"
     },
     {
+      "city": "Lincoln",
+      "country": "USA",
+      "employer": "Nebraska Public Media",
+      "featured": true,
+      "headshot": "https://unomahatelevision-lab.github.io/uno-tv-alumni-map/assets/alumni/KERSTINGtyler.png",
+      "highlight": "",
+      "id": "UNO-015",
+      "industry": "Broadcast Production",
+      "latitude": 40.8310868,
+      "longitude": -96.6721501,
+      "name": "Tyler Kersting",
+      "order": 10,
+      "published": true,
+      "role": "Senior Videographer/Editor",
+      "state": "NE",
+      "year": "TBD"
+    },
+    {
       "city": "Orlando ",
       "country": "USA",
       "employer": "FOX 35 Orlando",
@@ -156,7 +174,7 @@
       "latitude": 28.603889,
       "longitude": -81.086111,
       "name": "Laryssa Leone",
-      "order": 0,
+      "order": 11,
       "published": true,
       "role": "Weekend Anchor/Reporter",
       "state": "FL",
