@@ -197,6 +197,42 @@
       "role": "Instructional Technologist - Video Producer",
       "state": "WA",
       "year": "2017"
+    },
+    {
+      "city": "Chicago",
+      "country": "USA",
+      "employer": "Tennis Channel",
+      "featured": true,
+      "headshot": "https://unomahatelevision-lab.github.io/uno-tv-alumni-map/assets/alumni/BRIDGESkirby.png",
+      "highlight": "",
+      "id": "UNO-018",
+      "industry": "Sports Broadcasting",
+      "latitude": 41.8781,
+      "longitude": -87.6298,
+      "name": "Kirby Bridges",
+      "order": 13,
+      "published": true,
+      "role": "Television Host of \"Destination Tennis\"",
+      "state": "IL",
+      "year": "2014"
+    },
+    {
+      "city": "Cedar Rapids",
+      "country": "USA",
+      "employer": "KCRG-TV9",
+      "featured": true,
+      "headshot": "https://unomahatelevision-lab.github.io/uno-tv-alumni-map/assets/alumni/RODGERSkristen.png",
+      "highlight": "",
+      "id": "UNO-019",
+      "industry": "Broadcast News",
+      "latitude": 41.97967,
+      "longitude": -91.66396,
+      "name": "Kristen Rodgers",
+      "order": 14,
+      "published": true,
+      "role": "Reporter",
+      "state": "IA",
+      "year": "2015"
     }
   ],
   "settings": {
