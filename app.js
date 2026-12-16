@@ -26,7 +26,7 @@ const DEFAULTS = {
 // Contiguous United States overview.
 const US_CENTER = [39.5, -98.5];
 const US_ZOOM = 4;
-const SPOTLIGHT_ZOOM = 6;
+const SPOTLIGHT_ZOOM = 11;
 
 // Geographic bounds of the lower 48 states.
 const US_BOUNDS = [
