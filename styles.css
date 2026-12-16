@@ -1,9 +1,9 @@
-
 /* =====================================================
-   UNO TV WORLDWIDE ALUMNI MAP
-   BROADCAST MODERN — CINEMATIC EDITION
-   Fullscreen Lobby Display | Version 3.0
+   UNO TV ALUMNI MAP
+   BROADCAST MODERN EDITION — VERSION 4.2
+   Official UNO TV Logo + US Map + Cinematic Animation
    ===================================================== */
+
 
 /* =====================================================
    01. BRAND COLORS & TYPOGRAPHY
@@ -12,11 +12,13 @@
 :root {
   --uno-red: #D71920;
   --uno-red-bright: #F0444B;
+
   --uno-black: #080808;
   --uno-charcoal: #1B1B1B;
   --uno-dark-gray: #242424;
   --uno-mid-gray: #383838;
   --uno-border: #484848;
+
   --uno-white: #FFFFFF;
   --uno-muted: #BFC0C3;
 
@@ -36,6 +38,7 @@
   --motion-duration: 0.85s;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 
 /* =====================================================
    02. GLOBAL RESET
@@ -61,6 +64,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+
 /* =====================================================
    03. FULLSCREEN DISPLAY
    ===================================================== */
@@ -84,8 +88,9 @@ body {
     );
 }
 
+
 /* =====================================================
-   04. BROADCAST HEADER
+   04. BROADCAST HEADER + OFFICIAL UNO TV LOGO
    ===================================================== */
 
 header {
@@ -100,39 +105,45 @@ header {
   padding-bottom: 1.5vh;
 }
 
-.eyebrow {
-  color: var(--uno-white);
+/* LOGO CONTAINER */
 
-  font-size: clamp(11px, 1.05vw, 20px);
-  font-weight: 700;
-  letter-spacing: 0.20em;
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  gap: 12px;
+  min-width: 0;
+}
+
+/* OFFICIAL UNO TV LOGO */
+
+.uno-tv-logo {
+  display: block;
+
+  width: auto;
+  height: auto;
+
+  max-width: 480px;
+  max-height: 110px;
+
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* BRAND TAGLINE */
+
+.brand .subtitle {
+  color: #D0D0D0;
+
+  font-size: clamp(12px, 1vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-h1 {
-  margin: 0.08em 0;
-
-  color: var(--uno-white);
-
-  font-size: clamp(32px, 4vw, 82px);
-  font-weight: 900;
-  letter-spacing: -0.055em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-h1 span {
-  font-weight: 300;
-}
-
-.subtitle {
-  color: #C6C6C6;
-
-  font-size: clamp(11px, 1.05vw, 20px);
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
+/* HEADER BADGE */
 
 .tag {
   background: var(--uno-red);
@@ -148,6 +159,7 @@ h1 span {
 
   box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
 }
+
 
 /* =====================================================
    05. MAIN DISPLAY GRID
@@ -167,8 +179,9 @@ h1 span {
   padding: 2vh 0;
 }
 
+
 /* =====================================================
-   06. WORLD MAP PANEL
+   06. UNITED STATES MAP PANEL
    ===================================================== */
 
 .mapbox {
@@ -180,6 +193,8 @@ h1 span {
 
   background: #151515;
 }
+
+/* MAP RED ACCENT */
 
 .mapbox::before {
   content: "";
@@ -197,6 +212,8 @@ h1 span {
   pointer-events: none;
 }
 
+/* MAP INNER SHADOW */
+
 .mapbox::after {
   content: "";
 
@@ -211,6 +228,8 @@ h1 span {
   z-index: 500;
 }
 
+/* LEAFLET MAP */
+
 #map {
   width: 100%;
   height: 100%;
@@ -223,16 +242,23 @@ h1 span {
   font-family: var(--font-primary);
 }
 
+/* HIDE DEFAULT CONTROLS */
+
 .leaflet-control-container {
   display: none;
 }
+
+/* GEOJSON STATE BOUNDARIES
+   Colors are controlled inside app.js.
+*/
 
 .leaflet-interactive {
   outline: none;
 }
 
+
 /* =====================================================
-   07. CINEMATIC ALUMNI MARKERS
+   07. ALUMNI LOCATION MARKERS
    ===================================================== */
 
 .marker {
@@ -254,6 +280,8 @@ h1 span {
     transform 0.4s ease;
 }
 
+/* ACTIVE ALUMNI MARKER */
+
 .marker.active {
   width: 19px;
   height: 19px;
@@ -265,7 +293,8 @@ h1 span {
 }
 
 @keyframes markerPulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 0 7px rgba(215, 25, 32, 0.25),
       0 0 18px rgba(215, 25, 32, 0.65);
@@ -277,6 +306,7 @@ h1 span {
       0 0 32px rgba(215, 25, 32, 0.45);
   }
 }
+
 
 /* =====================================================
    08. MAP LABELS
@@ -301,8 +331,11 @@ h1 span {
     0 2px 12px rgba(0, 0, 0, 0.9);
 }
 
+/* MAP FALLBACK MESSAGE */
+
 .map-fallback {
   position: absolute;
+
   top: 12px;
   left: 12px;
 
@@ -318,6 +351,7 @@ h1 span {
 
   font-size: 13px;
 }
+
 
 /* =====================================================
    09. ALUMNI PROFILE PANEL
@@ -342,8 +376,9 @@ h1 span {
     );
 }
 
+
 /* =====================================================
-   10. CINEMATIC PORTRAIT
+   10. CINEMATIC ALUMNI HEADSHOT
    ===================================================== */
 
 .portrait {
@@ -358,6 +393,7 @@ h1 span {
   justify-content: center;
 
   background-color: #333333;
+
   background-image:
     linear-gradient(
       135deg,
@@ -375,6 +411,8 @@ h1 span {
   letter-spacing: 0.12em;
 }
 
+/* CINEMATIC HEADSHOT GRADIENT */
+
 .portrait::after {
   content: "";
 
@@ -391,16 +429,20 @@ h1 span {
   pointer-events: none;
 }
 
+/* HIDE PLACEHOLDER WHEN PHOTO LOADS */
+
 .portrait.has-photo span {
   display: none;
 }
 
+
 /* =====================================================
-   11. PROFILE INFORMATION
+   11. ALUMNI PROFILE INFORMATION
    ===================================================== */
 
 .profile-content {
   position: relative;
+
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -414,13 +456,27 @@ h1 span {
 
 .profile-content::before {
   content: "";
+
   position: absolute;
   top: -4px;
   left: 0;
+
   width: 100%;
   height: 4px;
+
   background: var(--uno-red);
   transform-origin: left;
+}
+
+/* PROFILE KICKER */
+
+.eyebrow {
+  color: var(--uno-white);
+
+  font-size: clamp(11px, 1.05vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.20em;
+  text-transform: uppercase;
 }
 
 /* ALUMNI NAME */
@@ -490,17 +546,10 @@ h2 {
   overflow: hidden;
 }
 
+
 /* =====================================================
    12. CINEMATIC REVEAL ANIMATIONS
    ===================================================== */
-
-/*
-   These animations activate when JavaScript adds
-   the .is-revealing class to the .profile element.
-
-   The existing app.js does not yet add this class.
-   We'll enable that in Step 18B.
-*/
 
 .profile.is-revealing .portrait {
   animation:
@@ -514,38 +563,40 @@ h2 {
 
 .profile.is-revealing #profile-kicker {
   animation:
-    textReveal .75s .15s var(--motion-ease) both;
+    textReveal 0.75s 0.15s var(--motion-ease) both;
 }
 
 .profile.is-revealing #year {
   animation:
-    textReveal .75s .25s var(--motion-ease) both;
+    textReveal 0.75s 0.25s var(--motion-ease) both;
 }
 
 .profile.is-revealing #name {
   animation:
-    textReveal .85s .35s var(--motion-ease) both;
+    textReveal 0.85s 0.35s var(--motion-ease) both;
 }
 
 .profile.is-revealing #role {
   animation:
-    textReveal .85s .48s var(--motion-ease) both;
+    textReveal 0.85s 0.48s var(--motion-ease) both;
 }
 
 .profile.is-revealing #employer {
   animation:
-    textReveal .85s .60s var(--motion-ease) both;
+    textReveal 0.85s 0.60s var(--motion-ease) both;
 }
 
 .profile.is-revealing #location {
   animation:
-    textReveal .85s .70s var(--motion-ease) both;
+    textReveal 0.85s 0.70s var(--motion-ease) both;
 }
 
 .profile.is-revealing #highlight {
   animation:
-    textReveal .85s .82s var(--motion-ease) both;
+    textReveal 0.85s 0.82s var(--motion-ease) both;
 }
+
+/* HEADSHOT REVEAL */
 
 @keyframes portraitReveal {
   from {
@@ -559,6 +610,8 @@ h2 {
   }
 }
 
+/* RED ACCENT SWEEP */
+
 @keyframes accentSweep {
   from {
     transform: scaleX(0);
@@ -568,6 +621,8 @@ h2 {
     transform: scaleX(1);
   }
 }
+
+/* STAGGERED TEXT REVEAL */
 
 @keyframes textReveal {
   from {
@@ -581,6 +636,7 @@ h2 {
   }
 }
 
+
 /* =====================================================
    13. PROFILE FOOTER
    ===================================================== */
@@ -593,6 +649,7 @@ h2 {
   font-size: clamp(10px, 0.85vw, 17px);
   letter-spacing: 0.10em;
 }
+
 
 /* =====================================================
    14. ROTATION PROGRESS BAR
@@ -616,6 +673,7 @@ h2 {
 
   transition: none;
 }
+
 
 /* =====================================================
    15. DISPLAY FOOTER
@@ -642,6 +700,7 @@ footer {
   color: var(--uno-red);
 }
 
+
 /* =====================================================
    16. EXISTING FADE SUPPORT
    ===================================================== */
@@ -662,8 +721,9 @@ footer {
   }
 }
 
+
 /* =====================================================
-   17. RESPONSIVE LAYOUT
+   17. RESPONSIVE LAYOUT — VERTICAL SCREENS
    ===================================================== */
 
 @media (max-aspect-ratio: 1/1) {
@@ -690,14 +750,38 @@ footer {
   }
 }
 
-@media (max-width: 700px) {
 
-  h1 {
-    font-size: clamp(28px, 7vw, 48px);
+/* =====================================================
+   18. RESPONSIVE LOGO SCALING
+   ===================================================== */
+
+@media (max-width: 900px) {
+
+  .uno-tv-logo {
+    max-width: 300px;
+    max-height: 80px;
   }
 
-  .subtitle {
+  .brand .subtitle {
+    font-size: 12px;
     letter-spacing: 0.12em;
+  }
+}
+
+
+/* =====================================================
+   19. SMALL SCREEN ADJUSTMENTS
+   ===================================================== */
+
+@media (max-width: 700px) {
+
+  .screen {
+    padding: 2vh 3vw;
+  }
+
+  .uno-tv-logo {
+    max-width: 240px;
+    max-height: 65px;
   }
 
   .profile-content {
@@ -714,8 +798,9 @@ footer {
   }
 }
 
+
 /* =====================================================
-   18. REDUCED MOTION SUPPORT
+   20. REDUCED MOTION SUPPORT
    ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
