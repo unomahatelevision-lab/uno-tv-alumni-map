@@ -179,6 +179,24 @@
       "role": "Weekend Anchor/Reporter",
       "state": "FL",
       "year": "2021"
+    },
+    {
+      "city": "Spokane",
+      "country": "USA",
+      "employer": "Gonzaga University",
+      "featured": true,
+      "headshot": "https://unomahatelevision-lab.github.io/uno-tv-alumni-map/assets/alumni/PADILLAzach.png",
+      "highlight": "",
+      "id": "UNO-017",
+      "industry": "Advertising & Creative Media",
+      "latitude": 47.6675,
+      "longitude": -117.4025,
+      "name": "Zachary Padilla",
+      "order": 12,
+      "published": true,
+      "role": "Instructional Technologist - Video Producer",
+      "state": "WA",
+      "year": "2017"
     }
   ],
   "settings": {
