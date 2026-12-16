@@ -1,9 +1,8 @@
-
 /* =====================================================
    UNO TV ALUMNI MAP
    BROADCAST MODERN — US EDITION
-   State Borders + Cinematic Alumni Spotlights
-   Version 4.1
+   Cinematic City-Level Zoom
+   Version 4.3
    ===================================================== */
 
 'use strict';
@@ -23,12 +22,15 @@ const DEFAULTS = {
   shuffle: true
 };
 
-// Contiguous United States overview.
+// United States overview
 const US_CENTER = [39.5, -98.5];
 const US_ZOOM = 4;
-const SPOTLIGHT_ZOOM = 11;
 
-// Geographic bounds of the lower 48 states.
+// City-level spotlight
+const SPOTLIGHT_ZOOM = 11;
+const SPOTLIGHT_DURATION = 3.0;
+
+// Geographic bounds of the contiguous United States
 const US_BOUNDS = [
   [24.3, -125.0],
   [49.6, -66.5]
@@ -231,8 +233,7 @@ function shuffle(array) {
     );
 
     [array[i], array[j]] = [
-      array[j],
-      array[i]
+      array[j], array[i]
     ];
   }
 
@@ -275,7 +276,7 @@ function initMap() {
 
     zoomSnap: 0.25,
     minZoom: 2,
-    maxZoom: 10,
+    maxZoom: 14,
 
     worldCopyJump: false,
     preferCanvas: true
@@ -321,9 +322,7 @@ async function loadStatesMap() {
       map.removeLayer(statesLayer);
     }
 
-    // Display the lower 48 states.
-    // Alaska and Hawaii remain available
-    // in the original geographic data.
+    // Display the contiguous 48 states
     const lower48 = {
       type: 'FeatureCollection',
       features: geojson.features.filter(feature => {
@@ -354,7 +353,6 @@ async function loadStatesMap() {
         fillColor: '#303030',
         fillOpacity: 1
       },
-
       interactive: false
     });
 
@@ -489,7 +487,7 @@ function triggerReveal() {
 
   panel.classList.remove('is-revealing');
 
-  // Restart CSS reveal animations.
+  // Restart CSS animations
   void panel.offsetWidth;
 
   panel.classList.add('is-revealing');
@@ -603,13 +601,15 @@ function profile(a) {
   triggerReveal();
   highlightMarker(a);
 
+  // Cinematic zoom to alumni city
   if (map) {
     map.flyTo(
       [a.latitude, a.longitude],
       SPOTLIGHT_ZOOM,
       {
-        duration: 1.8,
-        easeLinearity: 0.25
+        duration: SPOTLIGHT_DURATION,
+        easeLinearity: 0.15,
+        noMoveStart: true
       }
     );
   }
@@ -789,7 +789,7 @@ async function startApp() {
   requestAnimationFrame(animate);
 
   console.log(
-    'UNO TV US Alumni Map — Cinematic Edition started.'
+    'UNO TV US Alumni Map — Cinematic City Zoom started.'
   );
 }
 
