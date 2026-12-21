@@ -233,6 +233,24 @@
       "role": "Reporter",
       "state": "IA",
       "year": "2015"
+    },
+    {
+      "city": "Omaha",
+      "country": "USA",
+      "employer": "Hurrdat Sports, CBS Sports",
+      "featured": true,
+      "headshot": "https://unomahatelevision-lab.github.io/uno-tv-alumni-map/assets/alumni/BELLINGHAUSENana.png",
+      "highlight": "",
+      "id": "UNO-20261221160032-19cc27fa-76f0-4cc6-af14-0baf0a038378",
+      "industry": "Social media and TV Broadcasting ",
+      "latitude": 41.2078796,
+      "longitude": -96.0886626,
+      "name": "Ana Bellinghausen",
+      "order": 15,
+      "published": true,
+      "role": "Digital Director, Sideline Reporter",
+      "state": "NE",
+      "year": "2022"
     }
   ],
   "settings": {
